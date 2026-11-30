@@ -212,6 +212,7 @@ fun UseSettings() {
             nav.push(Screen.PayCapture)
         }
         RowItem(androidx.compose.material.icons.Icons.Outlined.Receipt, "Bonnetjes", "Alle bewaarde kassabonnen, met garantie") { nav.push(Screen.Receipts()) }
+        RowItem(androidx.compose.material.icons.Icons.Outlined.Payments, "Betalingen", "Alle betalingen per dag, met winkel en bedrag") { nav.push(Screen.Payments) }
     }
 }
 

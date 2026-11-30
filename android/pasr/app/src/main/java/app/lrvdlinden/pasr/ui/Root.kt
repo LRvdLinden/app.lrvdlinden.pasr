@@ -77,6 +77,8 @@ sealed interface Screen {
     data object Coupons : Screen
     data object Benefits : Screen
     data object PayCapture : Screen
+    /** Alle betalingen van al je kaarten, per dag. */
+    data object Payments : Screen
 }
 
 class Nav {
@@ -257,6 +259,7 @@ private fun Screens(nav: Nav, onAppearance: (String) -> Unit) {
             Screen.Coupons -> CouponsScreen()
             Screen.Benefits -> BenefitsScreen()
             Screen.PayCapture -> PayCaptureScreen()
+            Screen.Payments -> PaymentsScreen()
         }
     }
 }
