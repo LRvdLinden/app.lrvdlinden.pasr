@@ -34,6 +34,8 @@ jobs:
     env:
       A_USER: ${{ secrets.PASR_ADMIN_USER }}
       A_PASS: ${{ secrets.PASR_ADMIN_PASSWORD }}
+      A_URL: ${{ secrets.PASR_SUPABASE_URL }}
+      A_KEY: ${{ secrets.PASR_SUPABASE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

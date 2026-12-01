@@ -351,6 +351,13 @@ def call(body, token=None):
     return 0, {"error": "429"}
 
 
+def rpc(name, body):
+    req = urllib.request.Request(os.environ["A_URL"].rstrip("/") + "/rest/v1/rpc/" + name, data=json.dumps(body).encode(),
+                                 headers={"apikey": os.environ["A_KEY"], "Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        return json.loads(r.read().decode())
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry-run" in sys.argv
@@ -367,11 +374,10 @@ def main():
     if st != 200:
         raise SystemExit(f"Inloggen mislukt: HTTP {st} {r.get('error')}")
     token = r["token"]
-    st, r = call({"action": "stores"}, token)
-    if st != 200:
-        raise SystemExit(f"Winkels ophalen mislukt: HTTP {st} {r.get('error')}")
-    existing = r["stores"]
-    ids = {s["id"] for s in existing}
+    # de lijst via de publieke index (zonder logo's); het beheer-overzicht met alle logo's en kaartontwerpen is te zwaar geworden
+    idx = rpc("pasr_store_index", {})
+    existing = [s for s in idx["stores"] if not s.get("removed")]
+    ids = {s["id"] for s in idx["stores"]}
     names = {}
     for s in existing:
         for n in [s["name"], *(s.get("aliases") or [])]:
@@ -423,9 +429,12 @@ def main():
         if dry:
             lines.append(f"kleur   {ex['name']} · {card} {'logo' if logo else '-'}")
             continue
-        store = {k: ex[k] for k in ("id", "name", "domain", "category", "format", "kind", "aliases")}
+        store = {k: ex[k] for k in ("id", "name", "domain", "category", "kind", "aliases")}
+        store["format"] = "qr" if "piggy" in ((ex.get("guide") or {}).get("program_url") or "").lower() else "code128"
         store["card_hex"] = card
-        store["logo"] = logo or ex.get("logo")
+        if not logo and ex.get("has_logo"):   # het oude logo meenemen, anders zou het verdwijnen
+            logo = rpc("pasr_store_logos", {"p_ids": [ex["id"]]}).get(ex["id"])
+        store["logo"] = logo
         st, r = call({"action": "store_save", "store": store}, token)
         time.sleep(PAUSE)
         if st == 200:
