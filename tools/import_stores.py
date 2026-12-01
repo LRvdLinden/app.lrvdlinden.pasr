@@ -395,6 +395,15 @@ def overrides(token):
         st, r = call({"action": "store_unpublish", "id": u["id"]}, token)
         print(f"unpublish {u['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
         time.sleep(PAUSE)
+    # alle winkels die uit deze CSV's zijn geïmporteerd van de lijst halen (herkend aan de programmalink in hun gids)
+    urls = {r[1].strip() for path in cfg.get("unpublish_csv", []) for r in csv.reader(open(ROOT / path, encoding="utf-8-sig"), delimiter=";")
+            if len(r) >= 2 and r[1].strip().startswith("http")}
+    todo = [s for s in idx.values() if ((s.get("guide") or {}).get("program_url") or "") in urls]
+    print(f"{len(todo)} geïmporteerde winkels van de lijst halen", flush=True)
+    for ex in ([] if "--dry-run" in sys.argv else todo):
+        st, r = call({"action": "store_unpublish", "id": ex["id"]}, token)
+        print(f"unpublish {ex['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
+        time.sleep(PAUSE)
     for sid, ch in cfg.get("set", {}).items():
         ex = idx.get(sid)
         if not ex:

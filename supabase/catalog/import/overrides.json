@@ -1,27 +1,8 @@
 {
-  "unpublish": [
-    {
-      "id": "bakker-prins",
-      "name": "Bakker Prins"
-    },
-    {
-      "id": "slagerij-de-bruin",
-      "name": "Slagerij De Bruin"
-    }
+  "unpublish": [],
+  "unpublish_csv": [
+    "supabase/catalog/import/2026-12-klantenkaarten.csv",
+    "supabase/catalog/import/2026-12-klantenkaarten-2.csv"
   ],
-  "set": {
-    "bakkerij-de-lekkerbek": {
-      "card_hex": "#000000",
-      "logo_file": "supabase/catalog/import/bakkerij-de-lekkerbek.png"
-    },
-    "zwerfkei": {
-      "card_hex": "#446C24",
-      "logo_file": "supabase/catalog/import/zwerfkei.png",
-      "recolour": true
-    },
-    "de-troubadour-interieurs": {
-      "card_hex": "#FFFFFF",
-      "logo_file": "supabase/catalog/import/de-troubadour-interieurs.png"
-    }
-  }
+  "set": {}
 }
