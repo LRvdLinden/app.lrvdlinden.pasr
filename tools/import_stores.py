@@ -104,10 +104,7 @@ def finish_logo(img, plate, opaque, box=(256, 256)):
         im = im.crop(bbox)
     im.thumbnail(box, Image.LANCZOS)
     if opaque:
-        r = int(min(im.size) * 0.22)
-        mask = Image.new("L", im.size, 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.size[0] - 1, im.size[1] - 1], r, fill=255)
-        im.putalpha(Image.composite(im.getchannel("A"), mask, mask))
+        pass   # dekkend plaatje: rechte hoeken (logo's worden niet afgerond)
     elif plate:
         w, h = im.size
         px, py = int(h * 0.22), int(h * 0.14)
