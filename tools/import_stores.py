@@ -358,7 +358,7 @@ def rpc(name, body):
         return json.loads(r.read().decode())
 
 
-def logo_from_file(path, plate=None):
+def logo_from_file(path, plate=None, recolour_on=None):
     """Een aangeleverd logo (PNG of EPS) als logo voor de kaart: bijgesneden en verkleind, zoals het is (geen kleurwijziging)."""
     import subprocess, tempfile
     if path.suffix.lower() == ".eps":
@@ -368,6 +368,13 @@ def logo_from_file(path, plate=None):
         img = Image.open(out)
     else:
         img = Image.open(path)
+    if recolour_on:   # de hoofdkleur van het logo (bijna de kaartkleur) wit tekenen, zoals op de echte kaart
+        img = img.convert("RGBA")
+        bbox = img.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
+        if bbox:
+            img = img.crop(bbox)
+        img.thumbnail((640, 256), Image.LANCZOS)
+        img = FL.recolour(img, recolour_on)
     logo = finish_logo(img, plate, False, (640, 256))
     if not logo:
         raise SystemExit(f"Logo te groot: {path}")
@@ -388,6 +395,15 @@ def overrides(token):
         st, r = call({"action": "store_unpublish", "id": u["id"]}, token)
         print(f"unpublish {u['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
         time.sleep(PAUSE)
+    # alle winkels die uit deze CSV's zijn geïmporteerd van de lijst halen (herkend aan de programmalink in hun gids)
+    urls = {r[1].strip() for path in cfg.get("unpublish_csv", []) for r in csv.reader(open(ROOT / path, encoding="utf-8-sig"), delimiter=";")
+            if len(r) >= 2 and r[1].strip().startswith("http")}
+    todo = [s for s in idx.values() if ((s.get("guide") or {}).get("program_url") or "") in urls]
+    print(f"{len(todo)} geïmporteerde winkels van de lijst halen", flush=True)
+    for ex in ([] if "--dry-run" in sys.argv else todo):
+        st, r = call({"action": "store_unpublish", "id": ex["id"]}, token)
+        print(f"unpublish {ex['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
+        time.sleep(PAUSE)
     for sid, ch in cfg.get("set", {}).items():
         ex = idx.get(sid)
         if not ex:
@@ -397,7 +413,7 @@ def overrides(token):
         store["format"] = "qr" if "piggy" in ((ex.get("guide") or {}).get("program_url") or "").lower() else "code128"
         store["card_hex"] = ch.get("card_hex", ex["card_hex"])
         if ch.get("logo_file"):
-            store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"))
+            store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"), store["card_hex"] if ch.get("recolour") else None)
         elif ex.get("has_logo"):
             store["logo"] = rpc("pasr_store_logos", {"p_ids": [sid]}).get(sid)
         if "--dry-run" in sys.argv:   # voorbeeld van de kaart (kleur + logo) om te bekijken
