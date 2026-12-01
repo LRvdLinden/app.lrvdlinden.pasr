@@ -127,7 +127,8 @@ def main():
                 s["format"] = seed[s["id"]]["format"]
             else:   # niet in de zaadlijst: formaat uit de catalogus van de laatste wijzigingen
                 try:
-                    since = (s.get("updated_at") or "")
+                    from datetime import datetime, timedelta
+                    since = (datetime.fromisoformat(s["updated_at"].replace("Z", "+00:00")) - timedelta(seconds=1)).isoformat()
                     rec = IS.rpc("pasr_store_catalog", {"p_since": since})
                     f = next((x for x in rec["stores"] if x["id"] == s["id"]), None)
                     s["format"] = f["format"] if f else None
