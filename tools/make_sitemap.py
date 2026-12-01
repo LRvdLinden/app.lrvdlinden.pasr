@@ -35,16 +35,24 @@ for f in sorted(glob.glob(os.path.join(ROOT, "**", "index.html"), recursive=True
     entries.append((html.unescape(can.group(1)), day, og.group(1) if og else None))
 
 entries.sort(key=lambda e: (e[0] != "https://pasr.nl/", e[0]))
-out = ['<?xml version="1.0" encoding="UTF-8"?>',
-       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
-for url, day, img in entries:
-    out.append("  <url>")
-    out.append(f"    <loc>{escape(url)}</loc>")
-    if day:
-        out.append(f"    <lastmod>{day}</lastmod>")
-    if img:
-        out.append(f"    <image:image><image:loc>{escape(img)}</image:loc></image:image>")
-    out.append("  </url>")
-out.append("</urlset>")
-open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+
+
+def write_sitemap(path, rows):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+    for url, day, img in rows:
+        out.append("  <url>")
+        out.append(f"    <loc>{escape(url)}</loc>")
+        if day:
+            out.append(f"    <lastmod>{day}</lastmod>")
+        if img:
+            out.append(f"    <image:image><image:loc>{escape(img)}</image:loc></image:image>")
+        out.append("  </url>")
+    out.append("</urlset>")
+    open(path, "w", encoding="utf-8").write("\n".join(out) + "\n")
+
+
+write_sitemap(os.path.join(ROOT, "sitemap.xml"), entries)
+write_sitemap(os.path.join(ROOT, "zakelijk", "sitemap.xml"),
+              [e for e in entries if e[0].startswith("https://pasr.nl/zakelijk/")])
 print(f"sitemap.xml: {len(entries)} pagina's")
