@@ -29,10 +29,36 @@ def is_rounded(im):
     a = im.getchannel("A")
     corners = [a.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
     mids = [a.getpixel(p) for p in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
-    if not (max(corners) < 40 and min(mids) > 230):
-        return False
     px = list(a.getdata())
-    return sum(1 for v in px if v > 200) / len(px) > 0.80
+    fr = sum(1 for v in px if v > 200) / len(px)
+    if max(corners) < 40 and min(mids) > 230:
+        return fr > 0.80          # afgerond plaatje
+    # een plaatje dat zijn vierkant helemaal vult: de app knipt dit zelf af met afgeronde hoeken (StoreLogoMark)
+    # (een kaartafbeelding, ruim breder dan hoog, is het kaartontwerp zelf en hoort afgerond te zijn)
+    return min(corners) > 150 and fr > 0.85 and 0.69 < w / h < 1.45
+
+
+def clipped(im):
+    """Zou de afgeronde knip van de app (straal 0,22 x hoogte) er inhoud van afsnijden? (kaartafbeeldingen niet: die horen afgerond)"""
+    w, h = im.size
+    if w < 24 or h < 24:
+        return False
+    a = im.getchannel("A")
+    px = list(a.getdata())
+    if sum(1 for v in px if v > 200) / len(px) > 0.85 and w / h >= 1.45:
+        return False
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], int(h * 0.22), fill=255)
+    cut = sum(1 for v, m in zip(px, mask.getdata()) if v > 60 and m == 0)
+    return cut >= 4
+
+
+def pad(im, f=0.08):
+    w, h = im.size
+    m = max(2, int(h * f))
+    out = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    out.alpha_composite(im, (m, m))
+    return out
 
 
 def square(im):
@@ -66,6 +92,7 @@ def fix(im, card_hex):
     """(nieuw plaatje, wat er gebeurd is)"""
     sq = square(im)
     bg = FL.border_colour(sq)
+    how_ok = "recht"
     if bg:
         d = max(abs(bg[i] - hexrgb(card_hex)[i]) for i in range(3))
         if d < 70:
@@ -73,8 +100,16 @@ def fix(im, card_hex):
             bbox = out.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
             if bbox:
                 out = out.crop(bbox)
-                return out, "achtergrond weg"
-    return sq, "recht"
+                al = list(out.getchannel("A").getdata())
+                if sum(1 for v in al if v > 128) / len(al) > 0.20:   # er blijft genoeg logo over
+                    return out, "achtergrond weg"
+    # De app knipt dekkende plaatjes af met afgeronde hoeken. Met een doorzichtige rand erom blijven de hoeken van het
+    # plaatje zelf recht (en blijft het gewoon vierkant op de kaart).
+    w, h = sq.size
+    m = max(2, int(min(w, h) * 0.12))
+    out = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    out.alpha_composite(sq, (m, m))
+    return out, "recht met rand"
 
 
 def encode(im):
@@ -105,16 +140,36 @@ def sheet(rows):
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
-    cat = IS.rpc("pasr_store_catalog", {"p_since": None})
-    stores = [s for s in cat["stores"] if not s.get("removed") and s.get("logo")]
+    idx = IS.rpc("pasr_store_index", {})
+    meta = {x["id"]: x for x in idx["stores"] if not x.get("removed") and x.get("has_logo")}
+    ids = list(meta)
+    seed = {r["id"]: r for r in json.loads((Path(__file__).resolve().parent.parent / "supabase/catalog/stores.json").read_text())}
+    stores = []
+    for n in range(0, len(ids), 20):
+        got = IS.rpc("pasr_store_logos", {"p_ids": ids[n:n + 20]})
+        for sid, lg in got.items():
+            if lg:
+                stores.append({**meta[sid], "logo": lg})
     todo, previews = [], []
     for s in stores:
         try:
             im = Image.open(io.BytesIO(base64.b64decode(s["logo"]))).convert("RGBA")
         except Exception:
             continue
-        if is_rounded(im):
-            new, how = fix(im, s["card_hex"])
+        if "--stats" in sys.argv:
+            w, h = im.size
+            a = im.getchannel("A")
+            c = [a.getpixel(q) for q in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+            m = [a.getpixel(q) for q in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
+            px = list(a.getdata())
+            fr = sum(1 for v in px if v > 200) / len(px)
+            if fr > 0.85:
+                print(f"stat {s['name']} {w}x{h} hoeken={c} randen={m} dekking={fr:.2f}", flush=True)
+        if is_rounded(im) or clipped(im):
+            if is_rounded(im):
+                new, how = fix(im, s["card_hex"])
+            else:
+                new, how = pad(im), "rand tegen afknippen"
             todo.append((s, im, new, how))
     print(f"{len(stores)} logo's bekeken, {len(todo)} afgerond", flush=True)
     if limit:
@@ -135,8 +190,8 @@ def main():
             bad += 1
             print(f"FOUT {s['name']}: te groot", flush=True)
             continue
-        store = {k: s[k] for k in ("id", "name", "domain", "category", "card_hex", "format", "kind", "aliases") if k in s}
-        store["logo"] = logo
+        store = {k: s[k] for k in ("id", "name", "domain", "category", "card_hex", "kind", "aliases") if k in s}
+        store["logo"] = logo   # geen "format": het beheer laat het bestaande kaartformaat staan
         st, r = IS.call({"action": "store_save", "store": store}, token)
         time.sleep(IS.PAUSE)
         if st == 200:
