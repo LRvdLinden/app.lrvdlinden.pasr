@@ -120,8 +120,89 @@ def finish_logo(img, plate, opaque):
     return base64.b64encode(buf.getvalue()).decode() if buf.tell() <= 280_000 else None
 
 
+def chromatic(h):
+    """Een echte merkkleur: duidelijk gekleurd, niet bijna wit of zwart."""
+    import colorsys
+    try:
+        r, g, b = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    except Exception:
+        return False
+    _, l, sat = colorsys.rgb_to_hls(r, g, b)
+    return sat >= 0.35 and 0.16 <= l <= 0.78
+
+
+def logo_colour(img):
+    """De overheersende merkkleur in het logo zelf (alleen als het logo echt gekleurd is)."""
+    import colorsys
+    im = img.convert("RGBA")
+    im.thumbnail((96, 96))
+    buckets, total = {}, 0
+    for r, g, b, a in im.getdata():
+        if a < 200:
+            continue
+        total += 1
+        _, l, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        if sat < 0.35 or not 0.16 <= l <= 0.78:
+            continue
+        k = (r // 24, g // 24, b // 24)
+        n, sr, sg, sb = buckets.get(k, (0, 0, 0, 0))
+        buckets[k] = (n + 1, sr + r, sg + g, sb + b)
+    if not total or not buckets:
+        return None
+    n, sr, sg, sb = max(buckets.values())
+    if n / total < 0.12:
+        return None
+    return "#%02X%02X%02X" % (sr // n, sg // n, sb // n)
+
+
+HEX = re.compile(r"#([0-9a-fA-F]{6})\b|#([0-9a-fA-F]{3})\b")
+
+
+def site_colour(domain):
+    """Merkkleur uit de site: theme-color, manifest, anders de meest gebruikte gekleurde kleur in de stijlen
+    (kleuren bij primary/brand/accent of een achtergrond tellen zwaarder)."""
+    for home in (f"https://www.{domain}/", f"https://{domain}/"):
+        try:
+            r = FL.S.get(home, timeout=15)
+        except Exception:
+            continue
+        if not r.ok:
+            continue
+        html = r.text[:900_000]
+        for tag in re.findall(r"<(?:meta|link)\b[^>]*>", html, re.I):
+            if re.search(r'(theme-color|msapplication-TileColor|rel\s*=\s*["\']mask-icon)', tag, re.I):
+                m = re.search(r'(?:content|color)\s*=\s*["\']?\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\b', tag)
+                if m:
+                    h = m.group(1)
+                    h = "#" + (h[1:] if len(h) == 7 else "".join(c * 2 for c in h[1:]))
+                    if chromatic(h.upper()):
+                        return h.upper()
+        css = re.findall(r"<style[^>]*>(.*?)</style>", html, re.I | re.S)
+        for href in re.findall(r'<link[^>]+rel\s*=\s*["\']stylesheet["\'][^>]*>', html, re.I)[:4]:
+            m = re.search(r'href\s*=\s*["\']([^"\']+)', href)
+            if m:
+                data = fetch_bytes(urllib.parse.urljoin(r.url, m.group(1)), 600_000)
+                if data:
+                    css.append(data.decode("utf-8", "ignore"))
+        score = {}
+        for sheet in css:
+            for m in HEX.finditer(sheet):
+                h = m.group(1) or "".join(c * 2 for c in m.group(2))
+                h = "#" + h.upper()
+                if not chromatic(h):
+                    continue
+                ctx = sheet[max(0, m.start() - 40):m.start()].lower()
+                w = 1 + (6 if re.search(r"primary|brand|accent|main|theme|--color-1|--c1|button|btn|header", ctx) else 0) + (2 if "background" in ctx else 0)
+                score[h] = score.get(h, 0) + w
+        if score:
+            return max(score, key=score.get)
+        return None
+    return None
+
+
 def brand(domain):
-    """(logo b64 | None, kaartkleur)."""
+    """(logo b64 | None, kaartkleur). Kaartkleur: de achtergrond van het logo, de theme-color van de site, de kleur van het
+    logo zelf, de meest gebruikte kleur in de stijlen van de site; alleen als dat allemaal niets oplevert een neutrale kaart."""
     if not domain:
         return None, DEFAULT_HEX
     try:
@@ -133,16 +214,32 @@ def brand(domain):
         theme = FL.theme_colour(domain)
     except Exception:
         pass
-    if not img:
-        return None, theme or DEFAULT_HEX
+    clean = meta = None
+    if img:
+        try:
+            clean, meta = FL.process(img)
+        except Exception:
+            clean = meta = None
+    bg = (meta or {}).get("bg")
+    colour = bg if bg and chromatic(bg.upper()) else None
+    if not colour and theme and chromatic(theme.upper()):
+        colour = theme.upper()
+    if not colour and clean is not None:
+        colour = logo_colour(clean)
+    if not colour:
+        try:
+            colour = site_colour(domain)
+        except Exception:
+            colour = None
+    if clean is None:
+        return None, colour or DEFAULT_HEX
     try:
-        clean, meta = FL.process(img)
-        card, bake, plate = FL.style(clean, meta, theme or DEFAULT_HEX)
+        card, bake, plate = FL.style(clean, meta, colour or DEFAULT_HEX)
         if bake:
             clean = FL.recolour(clean, card)
         return finish_logo(clean, plate, bool(meta.get("opaque"))), card.upper()
     except Exception:
-        return None, theme or DEFAULT_HEX
+        return None, colour or DEFAULT_HEX
 
 
 # ---- kaartvoorbeeld ----
@@ -260,7 +357,8 @@ def main():
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
     if limit is not None:
         args = [a for a in args if a != str(limit)]
-    rows = [(r[0].strip(), r[1].strip()) for r in csv.reader(open(args[0], encoding="utf-8-sig"), delimiter=";")
+    refresh = "--refresh" in sys.argv
+    rows = [(r[0].strip(), r[1].strip()) for path in args for r in csv.reader(open(path, encoding="utf-8-sig"), delimiter=";")
             if len(r) >= 2 and r[0].strip() and r[1].strip().startswith("http")]
     if limit:
         rows = rows[:limit]
@@ -280,9 +378,16 @@ def main():
             names[norm(n)] = s["id"]
     print(f"{len(existing)} winkels in de catalogus, {len(rows)} regels in de CSV", flush=True)
 
-    todo, skipped = [], []
+    mine = {((s.get("guide") or {}).get("program_url") or ""): s for s in existing}
+    todo, skipped, redo = [], [], []
     for name, url in rows:
         n = norm(name)
+        if url in mine:
+            if refresh and mine[url]["card_hex"].upper() == DEFAULT_HEX:   # nog de neutrale kleur: opnieuw bepalen
+                redo.append((mine[url], domain_of(url)))
+            else:
+                skipped.append((name, mine[url]["id"]))
+            continue
         if n in names:
             skipped.append((name, names[n]))
             continue
@@ -298,7 +403,7 @@ def main():
     print(f"{len(skipped)} al aanwezig, {len(todo)} nieuw", flush=True)
 
     # logo's per domein één keer; kaartvoorbeelden per pagina (parallel, de sites zijn traag)
-    domains = sorted({t["domain"] for t in todo if t["domain"]})
+    domains = sorted({t["domain"] for t in todo if t["domain"]} | {d for _, d in redo if d})
     brands = {}
     with cf.ThreadPoolExecutor(8) as pool:
         for d, b in zip(domains, pool.map(brand, domains)):
@@ -309,6 +414,26 @@ def main():
 
     ok = failed = 0
     lines = []
+    fixed = 0
+    for ex, d in redo:
+        logo, card = brands.get(d, (None, DEFAULT_HEX))
+        if card == DEFAULT_HEX and not logo:
+            lines.append(f"zelfde  {ex['name']}")
+            continue
+        if dry:
+            lines.append(f"kleur   {ex['name']} · {card} {'logo' if logo else '-'}")
+            continue
+        store = {k: ex[k] for k in ("id", "name", "domain", "category", "format", "kind", "aliases")}
+        store["card_hex"] = card
+        store["logo"] = logo or ex.get("logo")
+        st, r = call({"action": "store_save", "store": store}, token)
+        time.sleep(PAUSE)
+        if st == 200:
+            fixed += 1
+            lines.append(f"kleur   {ex['name']} · {card}")
+        else:
+            failed += 1
+            lines.append(f"FOUT {ex['name']} · HTTP {st} {r.get('error')}")
     for t, cov in zip(todo, covers):
         logo, card = brands.get(t["domain"], (None, DEFAULT_HEX))
         fmt = "qr" if "piggy" in t["url"].lower() else "code128"
@@ -337,7 +462,8 @@ def main():
     print("\n".join(lines), flush=True)
     summary = (f"{'Proefrun' if dry else 'Klaar'}: {len(todo)} nieuw, {len(skipped)} al aanwezig, "
                f"{sum(1 for t in todo if brands.get(t['domain'], (None,))[0])} met logo, {sum(1 for c in covers if c)} met kaartvoorbeeld"
-               + ("" if dry else f", {ok} opgeslagen en gepubliceerd, {failed} mislukt"))
+               + f", {len(redo)} kleuren opnieuw bepaald"
+               + ("" if dry else f" ({fixed} bijgewerkt), {ok} opgeslagen en gepubliceerd, {failed} mislukt"))
     print(summary)
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     if out:
