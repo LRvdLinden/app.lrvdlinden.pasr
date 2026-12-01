@@ -358,13 +358,29 @@ def rpc(name, body):
         return json.loads(r.read().decode())
 
 
+def logo_from_file(path, plate=None):
+    """Een aangeleverd logo (PNG of EPS) als logo voor de kaart: bijgesneden en verkleind, zoals het is (geen kleurwijziging)."""
+    import subprocess, tempfile
+    if path.suffix.lower() == ".eps":
+        out = Path(tempfile.mkdtemp()) / "logo.png"
+        subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dEPSCrop", "-sDEVICE=pngalpha", "-r300", "-dTextAlphaBits=4",
+                        "-dGraphicsAlphaBits=4", f"-sOutputFile={out}", str(path)], check=True)
+        img = Image.open(out)
+    else:
+        img = Image.open(path)
+    logo = finish_logo(img, plate, False)
+    if not logo:
+        raise SystemExit(f"Logo te groot: {path}")
+    return logo
+
+
 def overrides(token):
     """Losse aanpassingen uit supabase/catalog/import/overrides.json:
     {"unpublish": [{"id": "bakker-prins", "name": "Bakker Prins"}], "set": {"zwerfkei": {"card_hex": "#446C24", "logo_file": "supabase/catalog/import/zwerfkei.png"}}}
     unpublish haalt een winkel uit de catalogus (terug te zetten met Publiceer in het beheer); set past kleur en/of logo aan."""
     cfg = json.loads((ROOT / "supabase" / "catalog" / "import" / "overrides.json").read_text())
     idx = {s["id"]: s for s in rpc("pasr_store_index", {})["stores"] if not s.get("removed")}
-    for u in cfg.get("unpublish", []):
+    for u in ([] if "--dry-run" in sys.argv else cfg.get("unpublish", [])):
         ex = idx.get(u["id"])
         if not ex or ex["name"] != u["name"]:
             print(f"overgeslagen: {u['id']} ({'niet gevonden' if not ex else 'naam is ' + ex['name']})")
@@ -381,9 +397,19 @@ def overrides(token):
         store["format"] = "qr" if "piggy" in ((ex.get("guide") or {}).get("program_url") or "").lower() else "code128"
         store["card_hex"] = ch.get("card_hex", ex["card_hex"])
         if ch.get("logo_file"):
-            store["logo"] = base64.b64encode((ROOT / ch["logo_file"]).read_bytes()).decode()
+            store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"))
         elif ex.get("has_logo"):
             store["logo"] = rpc("pasr_store_logos", {"p_ids": [sid]}).get(sid)
+        if "--dry-run" in sys.argv:   # voorbeeld van de kaart (kleur + logo) om te bekijken
+            Path("previews").mkdir(exist_ok=True)
+            tile = Image.new("RGBA", (360, 360), rgb(store["card_hex"]) + (255,))
+            if store.get("logo"):
+                lg = Image.open(io.BytesIO(base64.b64decode(store["logo"]))).convert("RGBA")
+                lg.thumbnail((260, 260))
+                tile.alpha_composite(lg, ((360 - lg.size[0]) // 2, (360 - lg.size[1]) // 2))
+            tile.save(f"previews/{sid}.png")
+            print(f"voorbeeld {sid}", flush=True)
+            continue
         st, r = call({"action": "store_save", "store": store}, token)
         print(f"set {ex['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
         time.sleep(PAUSE)
