@@ -358,7 +358,7 @@ def rpc(name, body):
         return json.loads(r.read().decode())
 
 
-def logo_from_file(path, plate=None):
+def logo_from_file(path, plate=None, recolour_on=None):
     """Een aangeleverd logo (PNG of EPS) als logo voor de kaart: bijgesneden en verkleind, zoals het is (geen kleurwijziging)."""
     import subprocess, tempfile
     if path.suffix.lower() == ".eps":
@@ -368,6 +368,13 @@ def logo_from_file(path, plate=None):
         img = Image.open(out)
     else:
         img = Image.open(path)
+    if recolour_on:   # de hoofdkleur van het logo (bijna de kaartkleur) wit tekenen, zoals op de echte kaart
+        img = img.convert("RGBA")
+        bbox = img.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
+        if bbox:
+            img = img.crop(bbox)
+        img.thumbnail((640, 256), Image.LANCZOS)
+        img = FL.recolour(img, recolour_on)
     logo = finish_logo(img, plate, False, (640, 256))
     if not logo:
         raise SystemExit(f"Logo te groot: {path}")
@@ -397,7 +404,7 @@ def overrides(token):
         store["format"] = "qr" if "piggy" in ((ex.get("guide") or {}).get("program_url") or "").lower() else "code128"
         store["card_hex"] = ch.get("card_hex", ex["card_hex"])
         if ch.get("logo_file"):
-            store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"))
+            store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"), store["card_hex"] if ch.get("recolour") else None)
         elif ex.get("has_logo"):
             store["logo"] = rpc("pasr_store_logos", {"p_ids": [sid]}).get(sid)
         if "--dry-run" in sys.argv:   # voorbeeld van de kaart (kleur + logo) om te bekijken

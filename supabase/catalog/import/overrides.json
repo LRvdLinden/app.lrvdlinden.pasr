@@ -3,6 +3,10 @@
     {
       "id": "bakker-prins",
       "name": "Bakker Prins"
+    },
+    {
+      "id": "slagerij-de-bruin",
+      "name": "Slagerij De Bruin"
     }
   ],
   "set": {
@@ -12,7 +16,8 @@
     },
     "zwerfkei": {
       "card_hex": "#446C24",
-      "logo_file": "supabase/catalog/import/zwerfkei.eps"
+      "logo_file": "supabase/catalog/import/zwerfkei.png",
+      "recolour": true
     },
     "de-troubadour-interieurs": {
       "card_hex": "#FFFFFF",
