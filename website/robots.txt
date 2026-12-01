@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://pasr.nl/sitemap.xml
+Sitemap: https://pasr.nl/zakelijk/sitemap.xml
