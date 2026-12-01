@@ -19,6 +19,10 @@ on:
         description: "Proefrun: alleen tonen wat er zou gebeuren, niets opslaan"
         type: boolean
         default: true
+      overrides:
+        description: "Alleen de losse aanpassingen uit overrides.json uitvoeren (winkel van de lijst halen, kleur of logo wijzigen)"
+        type: boolean
+        default: false
       limit:
         description: "Alleen de eerste N regels (leeg = alles)"
         required: false
@@ -47,6 +51,13 @@ jobs:
           set -euo pipefail
           args=""
           [ "${{ inputs.dry_run }}" = "true" ] && args="$args --dry-run"
+          [ "${{ inputs.overrides }}" = "true" ] && args="$args --overrides"
           [ "${{ inputs.refresh }}" = "true" ] && args="$args --refresh"
           [ -n "${{ inputs.limit }}" ] && args="$args --limit ${{ inputs.limit }}"
           python3 tools/import_stores.py ${{ inputs.csv }} $args
+      - name: Voorbeelden van de kaarten
+        if: ${{ inputs.overrides && inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: voorbeelden
+          path: previews/
