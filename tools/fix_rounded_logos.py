@@ -29,10 +29,13 @@ def is_rounded(im):
     a = im.getchannel("A")
     corners = [a.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
     mids = [a.getpixel(p) for p in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
-    if not (max(corners) < 40 and min(mids) > 230):
-        return False
     px = list(a.getdata())
-    return sum(1 for v in px if v > 200) / len(px) > 0.80
+    fr = sum(1 for v in px if v > 200) / len(px)
+    if max(corners) < 40 and min(mids) > 230:
+        return fr > 0.80          # afgerond plaatje
+    # een plaatje dat zijn vierkant helemaal vult: de app knipt dit zelf af met afgeronde hoeken (StoreLogoMark)
+    # (een kaartafbeelding, ruim breder dan hoog, is het kaartontwerp zelf en hoort afgerond te zijn)
+    return min(corners) > 150 and fr > 0.85 and 0.69 < w / h < 1.45
 
 
 def clipped(im):
@@ -89,6 +92,7 @@ def fix(im, card_hex):
     """(nieuw plaatje, wat er gebeurd is)"""
     sq = square(im)
     bg = FL.border_colour(sq)
+    how_ok = "recht"
     if bg:
         d = max(abs(bg[i] - hexrgb(card_hex)[i]) for i in range(3))
         if d < 70:
@@ -96,8 +100,16 @@ def fix(im, card_hex):
             bbox = out.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
             if bbox:
                 out = out.crop(bbox)
-                return out, "achtergrond weg"
-    return sq, "recht"
+                al = list(out.getchannel("A").getdata())
+                if sum(1 for v in al if v > 128) / len(al) > 0.20:   # er blijft genoeg logo over
+                    return out, "achtergrond weg"
+    # De app knipt dekkende plaatjes af met afgeronde hoeken. Met een doorzichtige rand erom blijven de hoeken van het
+    # plaatje zelf recht (en blijft het gewoon vierkant op de kaart).
+    w, h = sq.size
+    m = max(2, int(min(w, h) * 0.12))
+    out = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    out.alpha_composite(sq, (m, m))
+    return out, "recht met rand"
 
 
 def encode(im):
@@ -128,19 +140,51 @@ def sheet(rows):
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
-    cat = IS.rpc("pasr_store_catalog", {"p_since": None})
-    stores = [s for s in cat["stores"] if not s.get("removed") and s.get("logo")]
+    idx = IS.rpc("pasr_store_index", {})
+    meta = {x["id"]: x for x in idx["stores"] if not x.get("removed") and x.get("has_logo")}
+    ids = list(meta)
+    seed = {r["id"]: r for r in json.loads((Path(__file__).resolve().parent.parent / "supabase/catalog/stores.json").read_text())}
+    stores = []
+    for n in range(0, len(ids), 20):
+        got = IS.rpc("pasr_store_logos", {"p_ids": ids[n:n + 20]})
+        for sid, lg in got.items():
+            if lg:
+                stores.append({**meta[sid], "logo": lg})
     todo, previews = [], []
     for s in stores:
         try:
             im = Image.open(io.BytesIO(base64.b64decode(s["logo"]))).convert("RGBA")
         except Exception:
             continue
+        if "--stats" in sys.argv:
+            w, h = im.size
+            a = im.getchannel("A")
+            c = [a.getpixel(q) for q in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+            m = [a.getpixel(q) for q in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
+            px = list(a.getdata())
+            fr = sum(1 for v in px if v > 200) / len(px)
+            if fr > 0.85:
+                print(f"stat {s['name']} {w}x{h} hoeken={c} randen={m} dekking={fr:.2f}", flush=True)
         if is_rounded(im) or clipped(im):
             if is_rounded(im):
                 new, how = fix(im, s["card_hex"])
             else:
                 new, how = pad(im), "rand tegen afknippen"
+            if s["id"] in seed:
+                s["format"] = seed[s["id"]]["format"]
+            else:   # niet in de zaadlijst: formaat uit de catalogus van de laatste wijzigingen
+                try:
+                    from datetime import datetime, timedelta
+                    since = (datetime.fromisoformat(s["updated_at"].replace("Z", "+00:00")) - timedelta(seconds=1)).isoformat()
+                    rec = IS.rpc("pasr_store_catalog", {"p_since": since})
+                    f = next((x for x in rec["stores"] if x["id"] == s["id"]), None)
+                    s["format"] = f["format"] if f else None
+                except Exception as e:
+                    print(f"formaat ophalen {s['name']} ({s.get('updated_at')}): {e}", flush=True)
+                    s["format"] = None
+            if not s.get("format"):
+                print(f"OVERGESLAGEN {s['name']}: formaat onbekend", flush=True)
+                continue
             todo.append((s, im, new, how))
     print(f"{len(stores)} logo's bekeken, {len(todo)} afgerond", flush=True)
     if limit:
