@@ -77,7 +77,9 @@ def fix(im, card_hex):
             bbox = out.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
             if bbox:
                 out = out.crop(bbox)
-                return out, "achtergrond weg"
+                al = list(out.getchannel("A").getdata())
+                if sum(1 for v in al if v > 128) / len(al) > 0.20:   # er blijft genoeg logo over
+                    return out, "achtergrond weg"
     # De app knipt dekkende plaatjes af met afgeronde hoeken. Met een doorzichtige rand erom blijven de hoeken van het
     # plaatje zelf recht (en blijft het gewoon vierkant op de kaart).
     w, h = sq.size
