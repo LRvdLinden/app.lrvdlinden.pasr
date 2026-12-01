@@ -170,21 +170,6 @@ def main():
                 new, how = fix(im, s["card_hex"])
             else:
                 new, how = pad(im), "rand tegen afknippen"
-            if s["id"] in seed:
-                s["format"] = seed[s["id"]]["format"]
-            else:   # niet in de zaadlijst: formaat uit de catalogus van de laatste wijzigingen
-                try:
-                    from datetime import datetime, timedelta
-                    since = (datetime.fromisoformat(s["updated_at"].replace("Z", "+00:00")) - timedelta(seconds=1)).isoformat()
-                    rec = IS.rpc("pasr_store_catalog", {"p_since": since})
-                    f = next((x for x in rec["stores"] if x["id"] == s["id"]), None)
-                    s["format"] = f["format"] if f else None
-                except Exception as e:
-                    print(f"formaat ophalen {s['name']} ({s.get('updated_at')}): {e}", flush=True)
-                    s["format"] = None
-            if not s.get("format"):
-                print(f"OVERGESLAGEN {s['name']}: formaat onbekend", flush=True)
-                continue
             todo.append((s, im, new, how))
     print(f"{len(stores)} logo's bekeken, {len(todo)} afgerond", flush=True)
     if limit:
@@ -205,8 +190,8 @@ def main():
             bad += 1
             print(f"FOUT {s['name']}: te groot", flush=True)
             continue
-        store = {k: s[k] for k in ("id", "name", "domain", "category", "card_hex", "format", "kind", "aliases") if k in s}
-        store["logo"] = logo
+        store = {k: s[k] for k in ("id", "name", "domain", "category", "card_hex", "kind", "aliases") if k in s}
+        store["logo"] = logo   # geen "format": het beheer laat het bestaande kaartformaat staan
         st, r = IS.call({"action": "store_save", "store": store}, token)
         time.sleep(IS.PAUSE)
         if st == 200:

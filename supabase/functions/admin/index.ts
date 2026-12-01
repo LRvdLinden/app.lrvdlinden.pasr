@@ -824,6 +824,11 @@ Deno.serve(async (req) => {
         return json({ stores: data ?? [] });
       }
       case "store_save": {
+        // Zonder "format" (bijv. alleen een logo aanpassen) blijft het bestaande kaartformaat staan, niet de standaard.
+        if (body.store && typeof body.store === "object" && body.store.format === undefined && typeof body.store.id === "string") {
+          const { data: cur } = await db.from("pasr_stores").select("format").eq("id", body.store.id).maybeSingle();
+          if (cur?.format) body.store = { ...body.store, format: cur.format };
+        }
         const v = cleanStore(body.store);
         if (!v.ok) return json({ error: v.error }, 400);
         const { data, error } = await db.from("pasr_stores").upsert({ ...v.value, updated_at: new Date().toISOString() }).select("*").single();
