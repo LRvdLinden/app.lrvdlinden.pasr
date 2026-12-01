@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Haalt de afgeronde hoeken uit de logo's in de catalogus (server-side, geen nieuwe app-build nodig).
+
+Logo's die als afgerond plaatje (dekkend, doorzichtige hoeken) zijn opgeslagen, krijgen weer rechte hoeken: de hoeken worden
+aangevuld, en als de achtergrond van het plaatje (bijna) de kaartkleur is, wordt die weggehaald zodat alleen het logo op de
+kaart staat. Anders blijft het een rechthoekig plaatje. Alleen logo, niets anders wordt opgeslagen.
+
+python3 tools/fix_rounded_logos.py [--dry-run] [--limit N]    (draait in Actions: .github/workflows/logos-rechtzetten.yml)
+Env: A_URL, A_KEY (publieke RPC), A_USER, A_PASS (beheer)."""
+import base64, io, json, os, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_logos as FL  # noqa: E402
+import import_stores as IS  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
+
+PREV = Path("previews")
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def is_rounded(im):
+    w, h = im.size
+    if w < 24 or h < 24:
+        return False
+    a = im.getchannel("A")
+    corners = [a.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    mids = [a.getpixel(p) for p in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
+    if not (max(corners) < 40 and min(mids) > 230):
+        return False
+    px = list(a.getdata())
+    return sum(1 for v in px if v > 200) / len(px) > 0.80
+
+
+def square(im):
+    """Vul de doorzichtige hoeken met de kleur van de dichtstbijzijnde rand."""
+    w, h = im.size
+    r = int(min(w, h) * 0.30)
+    src = im.copy()
+    out = im.copy()
+    P, S = out.load(), src.load()
+    for y in range(h):
+        for x in range(w):
+            inside = (x < r or x >= w - r) and (y < r or y >= h - r)
+            if inside and S[x, y][3] < 255:
+                cx = min(max(x, r), w - 1 - r)
+                cy = min(max(y, r), h - 1 - r)
+                # dichtstbijzijnde dekkende pixel op de rand van het hoekgebied: loop richting het midden
+                dx = 1 if x < w / 2 else -1
+                dy = 1 if y < h / 2 else -1
+                px, py = x, y
+                while 0 <= px < w and 0 <= py < h and S[px, py][3] < 255 and (px != cx or py != cy):
+                    if px != cx:
+                        px += dx
+                    if py != cy:
+                        py += dy
+                c = S[px, py]
+                P[x, y] = (c[0], c[1], c[2], 255)
+    return out
+
+
+def fix(im, card_hex):
+    """(nieuw plaatje, wat er gebeurd is)"""
+    sq = square(im)
+    bg = FL.border_colour(sq)
+    if bg:
+        d = max(abs(bg[i] - hexrgb(card_hex)[i]) for i in range(3))
+        if d < 70:
+            out = FL.colour_to_alpha(sq, bg)
+            bbox = out.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
+            if bbox:
+                out = out.crop(bbox)
+                return out, "achtergrond weg"
+    return sq, "recht"
+
+
+def encode(im):
+    im = im.copy()
+    im.thumbnail((256, 256), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode() if buf.tell() <= 280_000 else None
+
+
+def sheet(rows):
+    PREV.mkdir(exist_ok=True)
+    for n in range(0, len(rows), 24):
+        chunk = rows[n:n + 24]
+        W, H = 300, 120
+        s = Image.new("RGB", (W * 4, H * 6), (235, 235, 235))
+        d = ImageDraw.Draw(s)
+        for i, (name, card, before, after, how) in enumerate(chunk):
+            x, y = (i % 4) * W, (i // 4) * H
+            for k, im in enumerate((before, after)):
+                d.rectangle((x + k * 150, y, x + k * 150 + 148, y + 100), fill=hexrgb(card))
+                t = im.copy(); t.thumbnail((130, 90))
+                s.paste(t, (x + k * 150 + 8 + (130 - t.width) // 2, y + 5 + (90 - t.height) // 2), t)
+            d.text((x + 4, y + 104), f"{name[:28]} · {how}", fill=(0, 0, 0))
+        s.save(PREV / f"blad-{n // 24 + 1}.png")
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
+    cat = IS.rpc("pasr_store_catalog", {"p_since": None})
+    stores = [s for s in cat["stores"] if not s.get("removed") and s.get("logo")]
+    todo, previews = [], []
+    for s in stores:
+        try:
+            im = Image.open(io.BytesIO(base64.b64decode(s["logo"]))).convert("RGBA")
+        except Exception:
+            continue
+        if is_rounded(im):
+            new, how = fix(im, s["card_hex"])
+            todo.append((s, im, new, how))
+    print(f"{len(stores)} logo's bekeken, {len(todo)} afgerond", flush=True)
+    if limit:
+        todo = todo[:limit]
+    sheet([(s["name"], s["card_hex"], im, new, how) for s, im, new, how in todo])
+    for s, im, new, how in todo:
+        print(f"{'proef ' if dry else ''}{s['name']} · {how}", flush=True)
+    if dry:
+        return
+    st, r = IS.call({"action": "login", "user": os.environ["A_USER"], "password": os.environ["A_PASS"]})
+    if st != 200:
+        raise SystemExit(f"Inloggen mislukt: HTTP {st} {r.get('error')}")
+    token = r["token"]
+    ok = bad = 0
+    for s, im, new, how in todo:
+        logo = encode(new)
+        if not logo:
+            bad += 1
+            print(f"FOUT {s['name']}: te groot", flush=True)
+            continue
+        store = {k: s[k] for k in ("id", "name", "domain", "category", "card_hex", "format", "kind", "aliases") if k in s}
+        store["logo"] = logo
+        st, r = IS.call({"action": "store_save", "store": store}, token)
+        time.sleep(IS.PAUSE)
+        if st == 200:
+            ok += 1
+        else:
+            bad += 1
+            print(f"FOUT {s['name']}: HTTP {st} {r.get('error')}", flush=True)
+    print(f"klaar: {ok} aangepast, {bad} mislukt")
+
+
+if __name__ == "__main__":
+    main()

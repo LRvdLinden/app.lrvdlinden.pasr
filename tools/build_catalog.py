@@ -70,10 +70,7 @@ def finish(path, style):
         im = im.crop(bbox)
     im.thumbnail((MAX, MAX), Image.LANCZOS)
     if style and style["opaque"]:
-        r = int(min(im.size) * 0.22)
-        mask = Image.new("L", im.size, 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.size[0] - 1, im.size[1] - 1], r, fill=255)
-        im.putalpha(Image.composite(im.getchannel("A"), mask, mask))
+        pass   # dekkend plaatje: rechte hoeken (logo's worden niet afgerond)
     elif style:
         if style["tint"]:
             solid = Image.new("RGBA", im.size, rgb(style["tint"]) + (255,))

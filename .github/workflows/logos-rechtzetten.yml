@@ -1,0 +1,40 @@
+name: Logos rechtzetten
+
+# Haalt de afgeronde hoeken uit de logo's in de catalogus (via het beheer, zonder nieuwe app-build). Proefrun levert
+# een voor/na-blad als download; de echte run slaat de logo's op en daarna ververst de site (website.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Proefrun: niets opslaan"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      A_USER: ${{ secrets.PASR_ADMIN_USER }}
+      A_PASS: ${{ secrets.PASR_ADMIN_PASSWORD }}
+      A_URL: ${{ secrets.PASR_SUPABASE_URL }}
+      A_KEY: ${{ secrets.PASR_SUPABASE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow cairosvg
+      - run: |
+          args=""
+          [ "${{ inputs.dry_run }}" = "true" ] && args="--dry-run"
+          python3 tools/fix_rounded_logos.py $args
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voor-na
+          path: previews/
+          if-no-files-found: ignore
