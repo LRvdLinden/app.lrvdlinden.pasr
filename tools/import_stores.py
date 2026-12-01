@@ -358,6 +358,37 @@ def rpc(name, body):
         return json.loads(r.read().decode())
 
 
+def overrides(token):
+    """Losse aanpassingen uit supabase/catalog/import/overrides.json:
+    {"unpublish": [{"id": "bakker-prins", "name": "Bakker Prins"}], "set": {"zwerfkei": {"card_hex": "#446C24", "logo_file": "supabase/catalog/import/zwerfkei.png"}}}
+    unpublish haalt een winkel uit de catalogus (terug te zetten met Publiceer in het beheer); set past kleur en/of logo aan."""
+    cfg = json.loads((ROOT / "supabase" / "catalog" / "import" / "overrides.json").read_text())
+    idx = {s["id"]: s for s in rpc("pasr_store_index", {})["stores"] if not s.get("removed")}
+    for u in cfg.get("unpublish", []):
+        ex = idx.get(u["id"])
+        if not ex or ex["name"] != u["name"]:
+            print(f"overgeslagen: {u['id']} ({'niet gevonden' if not ex else 'naam is ' + ex['name']})")
+            continue
+        st, r = call({"action": "store_unpublish", "id": u["id"]}, token)
+        print(f"unpublish {u['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
+        time.sleep(PAUSE)
+    for sid, ch in cfg.get("set", {}).items():
+        ex = idx.get(sid)
+        if not ex:
+            print(f"overgeslagen: {sid} niet gevonden")
+            continue
+        store = {k: ex[k] for k in ("id", "name", "domain", "category", "kind", "aliases")}
+        store["format"] = "qr" if "piggy" in ((ex.get("guide") or {}).get("program_url") or "").lower() else "code128"
+        store["card_hex"] = ch.get("card_hex", ex["card_hex"])
+        if ch.get("logo_file"):
+            store["logo"] = base64.b64encode((ROOT / ch["logo_file"]).read_bytes()).decode()
+        elif ex.get("has_logo"):
+            store["logo"] = rpc("pasr_store_logos", {"p_ids": [sid]}).get(sid)
+        st, r = call({"action": "store_save", "store": store}, token)
+        print(f"set {ex['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
+        time.sleep(PAUSE)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry-run" in sys.argv
@@ -374,6 +405,9 @@ def main():
     if st != 200:
         raise SystemExit(f"Inloggen mislukt: HTTP {st} {r.get('error')}")
     token = r["token"]
+    if "--overrides" in sys.argv:
+        overrides(token)
+        return
     # de lijst via de publieke index (zonder logo's); het beheer-overzicht met alle logo's en kaartontwerpen is te zwaar geworden
     idx = rpc("pasr_store_index", {})
     existing = [s for s in idx["stores"] if not s.get("removed")]
