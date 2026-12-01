@@ -377,18 +377,19 @@ begin
  if n <> 1 then raise exception 'members count %', n; end if;
 
  -- ---- push als een kortingsperiode begint (alleen leden met meldingen aan) ----
+ -- ver in de toekomst, zodat de vaste periodes van kaart kc (dec 2026, jul 2027) nooit mee meetellen
  kd := (public.pasr_business_member_card_save(a, jsonb_build_object('name','Dagkaart','status','published',
    'goals',jsonb_build_object('periods',jsonb_build_array(jsonb_build_object('label','Avondkorting','percent',25,
-     'starts_on',d0,'ends_on',d0 + 7,'from_time','17:00','to_time','20:00')))))->>'id')::uuid;
+     'starts_on',(d0 + 800),'ends_on',(d0 + 807),'from_time','17:00','to_time','20:00')))))->>'id')::uuid;
  perform set_config('app.user_id',klant,true);
  perform public.pasr_member_card_join(kd, false);
  delete from public.pasr_tk_outbox;
- j := public.pasr_tk_cron((d0 + time '16:50') at time zone 'Europe/Amsterdam');
+ j := public.pasr_tk_cron(((d0 + 800) + time '16:50') at time zone 'Europe/Amsterdam');
  if (j->>'discounts')::int <> 0 then raise exception 'discount push too early %', j; end if;
- j := public.pasr_tk_cron((d0 + time '17:05') at time zone 'Europe/Amsterdam');
+ j := public.pasr_tk_cron(((d0 + 800) + time '17:05') at time zone 'Europe/Amsterdam');
  if (j->>'discounts')::int <> 1 or not exists (select 1 from public.pasr_tk_outbox where kind = 'member_discount_started'
     and card_id = kd and user_id = klant::uuid and mailed_at is not null) then raise exception 'discount push %', j; end if;
- if (public.pasr_tk_cron((d0 + time '17:15') at time zone 'Europe/Amsterdam')->>'discounts')::int <> 0 then raise exception 'discount push twice'; end if;
+ if (public.pasr_tk_cron(((d0 + 800) + time '17:15') at time zone 'Europe/Amsterdam')->>'discounts')::int <> 0 then raise exception 'discount push twice'; end if;
  j := public.pasr_tk_push_due(50);
  if not exists (select 1 from jsonb_array_elements(j) i where i->>'kind' = 'member_discount_started' and i->>'card_id' = kd::text
     and (i->>'percent')::numeric = 25 and jsonb_array_length(i->'devices') = 2) then raise exception 'discount push_due %', j; end if;
