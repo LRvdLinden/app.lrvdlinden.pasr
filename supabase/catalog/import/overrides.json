@@ -13,6 +13,10 @@
     "zwerfkei": {
       "card_hex": "#446C24",
       "logo_file": "supabase/catalog/import/zwerfkei.eps"
+    },
+    "de-troubadour-interieurs": {
+      "card_hex": "#FFFFFF",
+      "logo_file": "supabase/catalog/import/de-troubadour-interieurs.png"
     }
   }
 }

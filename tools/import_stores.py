@@ -96,13 +96,13 @@ def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def finish_logo(img, plate, opaque):
+def finish_logo(img, plate, opaque, box=(256, 256)):
     """Zoals tools/build_catalog.py: afgeronde hoeken voor een dekkend plaatje, of een plaat achter het logo."""
     im = img.convert("RGBA")
     bbox = im.getbbox()
     if bbox:
         im = im.crop(bbox)
-    im.thumbnail((256, 256), Image.LANCZOS)
+    im.thumbnail(box, Image.LANCZOS)
     if opaque:
         r = int(min(im.size) * 0.22)
         mask = Image.new("L", im.size, 0)
@@ -368,7 +368,7 @@ def logo_from_file(path, plate=None):
         img = Image.open(out)
     else:
         img = Image.open(path)
-    logo = finish_logo(img, plate, False)
+    logo = finish_logo(img, plate, False, (640, 256))
     if not logo:
         raise SystemExit(f"Logo te groot: {path}")
     return logo
