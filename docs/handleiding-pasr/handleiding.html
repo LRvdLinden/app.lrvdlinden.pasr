@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Handleiding Pasr</title>
+<!-- Bron van Handleiding-Pasr.pdf (kort: ongeveer 12 pagina's). Bouwen: bash docs/handleiding-pasr/build.sh
+     Alles volgt de app (App/, Shared/, appstore/teksten/04-beschrijving.txt). De schermen zijn de App Store-afbeeldingen. -->
+<link rel="stylesheet" href="handleiding.css">
+</head>
+<body>
+
+<div class="cover">
+  <img class="stamp-bg" src="img/pasr-stamp.svg" alt="">
+  <div class="top"><img src="img/app-icoon.png" alt=""><span class="brand">pasr</span><span class="tag">KLANTENKAARTEN</span></div>
+  <div class="titles">
+    <div class="eyebrow">Handleiding voor de app</div>
+    <div class="h1">Handleiding<br>Pasr</div>
+    <div class="sub">Al je klantenkaarten in één app</div>
+  </div>
+  <div class="cards"><span class="chip">Klantenkaarten</span><span class="chip">Cadeaukaarten</span><span class="chip">Vouchers</span><span class="chip">Tickets</span><span class="chip">Delen</span><span class="chip">Apple Watch</span></div>
+  <div class="meta"><span><b>Versie 1.0.7</b> · december 2026<br>iPhone, iPad, Apple Watch, Mac en Android</span><span style="text-align:right">pasr.nl<br>support@pasr.nl</span></div>
+</div>
+
+<nav class="toc" id="inhoud">
+  <h2>Inhoud</h2>
+  <ol>
+    <li class="c"><a href="#h1"><span class="n">1</span><span class="t">Aan de slag</span><span class="pg" data-for="h1">00</span></a></li>
+    <li class="c"><a href="#h2"><span class="n">2</span><span class="t">Kaarten toevoegen</span><span class="pg" data-for="h2">00</span></a></li>
+    <li class="c"><a href="#h3"><span class="n">3</span><span class="t">Aan de kassa</span><span class="pg" data-for="h3">00</span></a></li>
+    <li class="c"><a href="#h4"><span class="n">4</span><span class="t">Cadeaukaarten, vouchers en betalingen</span><span class="pg" data-for="h4">00</span></a></li>
+    <li class="c"><a href="#h5"><span class="n">5</span><span class="t">Van je favoriete zaak</span><span class="pg" data-for="h5">00</span></a></li>
+    <li class="c"><a href="#h6"><span class="n">6</span><span class="t">Kaarten delen</span><span class="pg" data-for="h6">00</span></a></li>
+    <li class="c"><a href="#h7"><span class="n">7</span><span class="t">Wallet, Watch en widgets</span><span class="pg" data-for="h7">00</span></a></li>
+    <li class="c"><a href="#h8"><span class="n">8</span><span class="t">Privé en veilig</span><span class="pg" data-for="h8">00</span></a></li>
+    <li class="c"><a href="#h9"><span class="n">9</span><span class="t">Hulp en veelgestelde vragen</span><span class="pg" data-for="h9">00</span></a></li>
+  </ol>
+</nav>
+
+<!-- ================================================================ 1 -->
+<section class="chapter" id="h1" data-num="1" data-title="Aan de slag">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 1</div><h1>Aan de slag</h1>
+    <p>Pasr is de gratis app voor al je klantenkaarten, cadeaukaarten en vouchers. Geen reclame, geen abonnement en niemand die meekijkt.</p></div>
+  <div class="side">
+    <figure><img src="img/kaarten.jpg" alt=""><figcaption>Al je kaarten in één stapel, op alfabet</figcaption></figure>
+    <div>
+      <h2>Wat je ziet</h2>
+      <ul>
+        <li><b>De kaartenstapel.</b> Al je kaarten staan onder elkaar, in de stijl van Apple Wallet en altijd op alfabet.</li>
+        <li><b>Zoeken.</b> Tik op <span class="ui">Zoek kaarten</span> en typ een deel van de naam.</li>
+        <li><b>Plusknop</b> rechtsboven: een kaart toevoegen (hoofdstuk 2).</li>
+        <li><b>Tandwiel</b> linksboven: de instellingen.</li>
+      </ul>
+      <h2>Een account is niet verplicht</h2>
+      <p>Je kunt Pasr meteen gebruiken. Je kaarten staan dan op je eigen toestel en synchroniseren via je eigen iCloud.</p>
+      <p>Met een <b>gratis Pasr-account</b> (<span class="ui">Instellingen › Account</span>) staan je kaarten versleuteld (AES-256) bij Pasr. Handig als je naar een nieuwe telefoon gaat, of als je Pasr ook op Android gebruikt.</p>
+    </div>
+  </div>
+  <h2>Eerste keer</h2>
+  <ol class="steps">
+    <li>Open Pasr. Het welkomstscherm laat zien wat de app kan en eindigt met de keuze om meteen een account te maken.</li>
+    <li>Wil je Pasr beveiligen? Zet <span class="ui">Vergrendelen met Face ID</span> aan (<span class="ui">Instellingen › Privacy en beveiliging</span>). Daarna vraagt Pasr bij het openen direct om Face ID.</li>
+    <li>Voeg je eerste kaart toe met de plusknop.</li>
+  </ol>
+  <div class="box tip"><b>Tip</b><p>Het welkomstscherm bekijk je altijd opnieuw via <span class="ui">Instellingen › Hulp › Welkomstscherm opnieuw bekijken</span>.</p></div>
+</section>
+
+<!-- ================================================================ 2 -->
+<section class="chapter" id="h2" data-num="2" data-title="Kaarten toevoegen">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 2</div><h1>Kaarten toevoegen</h1>
+    <p>Scan je kaart met de camera, kies je winkel uit de lijst, of neem al je oude kaarten in één keer over.</p></div>
+  <div class="side">
+    <figure><img src="img/scannen.jpg" alt=""><figcaption>Houd de kaart in beeld: Pasr leest de code en herkent de winkel</figcaption></figure>
+    <div>
+      <h2>Scannen</h2>
+      <ol class="steps">
+        <li>Tik op de plusknop. Bovenaan staat <span class="ui">Scan je kaart</span>.</li>
+        <li>Houd de achterkant van je kaart voor de camera. Pasr leest de barcode of QR-code.</li>
+        <li>Pasr herkent de winkel en zet het logo en de juiste kleur erbij. Controleer en tik op <span class="ui">Toevoegen</span>.</li>
+      </ol>
+      <p>Alle gangbare codes werken: EAN-13, EAN-8, UPC-A, Code 128, Code 39, ITF, QR, PDF417 en Aztec.</p>
+      <h2>Winkel kiezen of zelf maken</h2>
+      <p>Kies uit ruim 300 Nederlandse winkels met het juiste logo en de juiste kleur. Staat jouw winkel er niet bij, dan maak je een eigen kaart met een naam, kleur en eventueel een logo uit je foto's of van de website van de winkel.</p>
+    </div>
+  </div>
+  <h2>Een winkel of cadeaukaart aanvragen</h2>
+  <p>Mis je een winkel? Vraag hem aan in de app. Hij komt erbij zonder dat je Pasr hoeft bij te werken, en je krijgt een melding zodra hij er is.</p>
+  <h2>Overstappen in één minuut</h2>
+  <div class="side">
+    <figure><img src="img/overstappen.jpg" alt=""><figcaption>Pasr vindt alle kaarten in je schermopname</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li>Tik op de plusknop en kies <span class="ui">Importeren uit andere app</span>.</li>
+        <li>Neem je scherm op terwijl je in je oude kaarten-app al je kaarten langsgaat.</li>
+        <li>Pasr vindt de kaarten. Vink af wat je wilt overnemen en tik op <span class="ui">Importeer</span>.</li>
+      </ol>
+      <p>Liever met screenshots? Kies er tot 50 tegelijk. Alles wordt op je eigen toestel gelezen; er gaat niets naar een server.</p>
+    </div>
+  </div>
+  <p>Een kaart aanpassen kan altijd: open de kaart en tik op het potlood.</p>
+</section>
+
+<!-- ================================================================ 3 -->
+<section class="chapter" id="h3" data-num="3" data-title="Aan de kassa">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 3</div><h1>Aan de kassa</h1>
+    <p>Eén tik en je kaart staat klaar, met de code op volle helderheid.</p></div>
+  <div class="side">
+    <figure><img src="img/kassa.jpg" alt=""><figcaption>De kaart komt naar voren met de code op volle helderheid</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li>Tik op de kaart in de stapel. Hij komt naar voren en draait om.</li>
+        <li>Pasr zet het scherm op volle helderheid, zodat elke scanner de code leest.</li>
+        <li>Laat de kassa de barcode scannen. Sluit de kaart als je klaar bent.</li>
+      </ol>
+      <h2>Handig bij het afrekenen</h2>
+      <ul>
+        <li><b>Favorieten.</b> Markeer een kaart als <span class="ui">Favoriet</span>, dan vind je hem snel terug.</li>
+        <li><b>Filter.</b> Filter de stapel op soort kaart: klantenkaart, cadeaukaart, voucher, ticket.</li>
+        <li><b>Aan de kassa vraagt Pasr niets.</b> Pas daarna vraagt de app of je de kaart gebruikt hebt (hoofdstuk 4).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box info"><b>Werkt de scanner niet?</b><p>Houd je telefoon recht en dichtbij, en zet de schermhelderheid niet lager. Lukt het nog steeds niet, dan staat het getal onder de barcode op de kaart. Dat kan de kassamedewerker intypen.</p></div>
+</section>
+
+<!-- ================================================================ 4 -->
+<section class="chapter" id="h4" data-num="4" data-title="Cadeaukaarten, vouchers en betalingen">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 4</div><h1>Cadeaukaarten, vouchers en betalingen</h1>
+    <p>Zie wat je nog tegoed hebt, krijg een herinnering voordat het verloopt en bekijk wat je waar uitgaf.</p></div>
+  <div class="side">
+    <figure><img src="img/voucher.jpg" alt=""><figcaption>Een cadeaukaart met saldo, vervaldatum en herinneringen</figcaption></figure>
+    <div>
+      <h2>Cadeaukaart of voucher</h2>
+      <ul>
+        <li>Houd het <b>saldo</b>, de <b>pincode</b> en de <b>vervaldatum</b> bij.</li>
+        <li>Zet de <b>herinnering vóór het verloopt</b> aan. Pasr meldt het je op tijd.</li>
+        <li>Na het tonen vraagt Pasr wat je uitgaf. Je ziet het tegoed afnemen.</li>
+      </ul>
+      <h2>Laatst gebruikt</h2>
+      <p>Op elke kaart staat <b>Laatst gebruikt</b>: wanneer je de kaart gebruikte, zoals in Apple Wallet. Een moment telt alleen mee als de code minstens 5 seconden in beeld was en je op <span class="ui">Gebruikt bij …?</span> kiest voor <b>Ja</b>.</p>
+      <p>Met <span class="ui">Alleen bij de winkel</span> (standaard aan) vraagt Pasr dat alleen als je bij een filiaal bent. Je zet dit onder <span class="ui">Instellingen › Laatst gebruikt</span> aan of uit.</p>
+    </div>
+  </div>
+  <h2>Betalingen en bonnetjes (nieuw in 1.0.7)</h2>
+  <p>Onder <span class="ui">Instellingen › Laatst gebruikt</span> staan drie dingen:</p>
+  <ul>
+    <li><b>Aankopen vanzelf vastleggen.</b> Betaal je met Apple Pay, dan geeft de app Opdrachten de winkel en het bedrag aan Pasr. Pasr zet de aankoop bij de juiste kaart. De stappen staan in de app (<span class="ui">Opdracht installeren</span>). Alles gebeurt op je toestel.</li>
+    <li><b>Bonnetjes.</b> Bewaar kassabonnen, met garantie, en vind ze snel terug.</li>
+    <li><b>Betalingen.</b> Eén lijst met al je betalingen, <b>per dag</b>, met het dagtotaal. Bij elke regel zie je de winkel, het tijdstip, hoe de betaling erin kwam (Apple Pay, bevestigd na het tonen of zelf ingevuld) en het bedrag. Bovenaan staat de regel die je het laatst gebruikte. Tik op een regel om het bedrag aan te passen. Bestaande bedragen staan er meteen in. De lijst toont de laatste 90 dagen en alles blijft op je eigen toestel.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ 5 -->
+<section class="chapter" id="h5" data-num="5" data-title="Van je favoriete zaak">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 5</div><h1>Van je favoriete zaak</h1>
+    <p>Zaken die Pasr Zakelijk gebruiken, zetten hun tickets, klantenkaarten en stempelkaarten rechtstreeks in je Pasr.</p></div>
+  <div class="side">
+    <figure><img src="img/voeg-toe.jpg" alt=""><figcaption>Tik op de knop op de site van de zaak: de kaart staat in Pasr</figcaption></figure>
+    <div>
+      <h2>Voeg toe aan Pasr</h2>
+      <p>Zie je op de site van een zaak de knop <b>Voeg toe aan Pasr</b>, of een QR-code? Tik of scan. Pasr opent en toont wat je krijgt: een klantenkaart, een ticket of een kortingsbon. Tik op <span class="ui">Toevoegen</span> en het staat erin.</p>
+      <p>Je kunt <b>Mijn naam tonen aan de zaak</b> aan- of uitzetten. Uit: de zaak ziet alleen je kaartnummer.</p>
+    </div>
+  </div>
+  <h2>Tickets</h2>
+  <div class="side">
+    <figure><img src="img/ticket.jpg" alt=""><figcaption>Een ticket in de stijl van Apple Wallet</figcaption></figure>
+    <div>
+      <p>Meld je gratis aan voor een event van een zaak. Je ticket staat in Pasr met datum, tijd, locatie, route en een grote QR-code die de zaak bij de ingang scant.</p>
+      <p>Meerdere tickets voor hetzelfde event staan bij elkaar. Veeg naar het volgende.</p>
+    </div>
+  </div>
+  <h2>Klantenkaart van een zaak</h2>
+  <p>De zaak scant de barcode van je klantenkaart. Je ziet of er nu <b>korting</b> is en hoe ver je spaart, en je krijgt een <b>melding bij nieuwe korting</b>.</p>
+  <h2>Stempelkaarten</h2>
+  <p>Spaar stempels tot je beloning. De <b>zaak</b> zet de stempels, nooit jijzelf. Pasr toont altijd de stand. Stempelkaarten zoek je bij het toevoegen op, tussen de kaarten van de zaken.</p>
+</section>
+
+<!-- ================================================================ 6 -->
+<section class="chapter" id="h6" data-num="6" data-title="Kaarten delen">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 6</div><h1>Kaarten delen</h1>
+    <p>Met je gezin, met een vriend of even uitlenen: kies hoe lang en met wie.</p></div>
+  <div class="side">
+    <figure><img src="img/gedeeld.jpg" alt=""><figcaption>Gedeelde Pasr voor je gezin: tot 6 personen</figcaption></figure>
+    <div>
+      <h2>Gedeelde Pasr</h2>
+      <p>Deel kaarten met je gezin of huisgenoten, tot <b>6 personen</b>, elk met een eigen Pasr-account.</p>
+      <ol class="steps">
+        <li>Open <span class="ui">Instellingen › Gedeelde Pasr</span>.</li>
+        <li>Vul een e-mailadres in en tik op <span class="ui">Stuur uitnodiging</span>.</li>
+        <li>Kies welke kaarten je deelt. Wie meedoet, ziet ze in zijn of haar eigen Pasr.</li>
+      </ol>
+    </div>
+  </div>
+  <h2>Tijdelijk delen</h2>
+  <p>Leen een kaart uit via WhatsApp of mail <b>tot een einddatum</b>. Daarna verdwijnt de code vanzelf. Je kunt altijd <b>verlengen</b> of <b>eerder stoppen</b>. Een tijdelijk gedeelde kaart is altijd beschermd tegen screenshots.</p>
+  <h2>Blijvend delen</h2>
+  <p>Deel een kaart blijvend met een <b>link</b> of <b>QR-code</b>. Wie de link opent, kan de kaart aan de eigen Pasr toevoegen of op een webpagina bekijken.</p>
+  <div class="box tip"><b>Let op</b><p>Een gedeelde kaart is een kopie van de code. Deel kaarten daarom alleen met mensen die je vertrouwt.</p></div>
+</section>
+
+<!-- ================================================================ 7 -->
+<section class="chapter" id="h7" data-num="7" data-title="Wallet, Watch en widgets">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 7</div><h1>Wallet, Watch en widgets</h1>
+    <p>Je kaarten staan ook op je beginscherm, aan je pols en op je toegangsscherm.</p></div>
+  <div class="side">
+    <figure><img src="img/widgets.jpg" alt=""><figcaption>Widgets en de app op je Apple Watch</figcaption></figure>
+    <div>
+      <h2>Apple Watch</h2>
+      <p>Open de Pasr-app op je horloge. Je kaarten staan er als pasjes, zoals in de Wallet-app van de Watch. Draai je pols en laat de code scannen.</p>
+      <h2>Widgets</h2>
+      <p>Houd je beginscherm ingedrukt, tik op <span class="ui">+</span> en kies Pasr. Er zijn widgets voor je <b>meest gebruikte kaarten</b>, je <b>favorieten</b> en losse kaarten.</p>
+      <h2>Apple Wallet</h2>
+      <p>Open een kaart en tik op <span class="ui">Voeg toe aan Apple Wallet</span>. iOS toont de kaart dan op je toegangsscherm als je bij die winkel bent.</p>
+    </div>
+  </div>
+  <h2>Pasr toont je kaart bij de winkel</h2>
+  <p>Zet <b>Melding bij de winkel</b> aan op een kaart. Dan toont Pasr je kaart zodra je een winkel binnenloopt, ook als de app dicht is. Je kunt je vaste filiaal zelf vastzetten.</p>
+  <h2>Herinneringen en verjaardag</h2>
+  <p>Pasr herinnert je voordat een voucher of cadeaukaart verloopt. Onder <span class="ui">Instellingen</span> kun je ook je verjaardag invullen, voor verjaardagsvoordelen van zaken.</p>
+  <h2>Mac, iPad en Android</h2>
+  <p>Pasr werkt op iPhone, iPad, Apple Watch, Mac met Apple-chip en Apple Vision Pro. Ook voor Android is er een Pasr, te downloaden op pasr.nl. Met een Pasr-account heb je je kaarten op al je toestellen.</p>
+</section>
+
+<!-- ================================================================ 8 -->
+<section class="chapter" id="h8" data-num="8" data-title="Privé en veilig">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 8</div><h1>Privé en veilig</h1>
+    <p>Jouw kaarten zijn van jou. Geen reclame, geen tracking en geen verkoop van gegevens.</p></div>
+  <div class="side">
+    <figure><img src="img/prive.jpg" alt=""><figcaption>Vergrendelen met Face ID</figcaption></figure>
+    <div>
+      <h2>Instellingen › Privacy en beveiliging</h2>
+      <ul>
+        <li><b>Vergrendelen met Face ID.</b> Pasr vraagt bij het openen om Face ID. Ook losse kaarten kun je vergrendelen.</li>
+        <li><b>Screenshots van codes blokkeren.</b> De barcode is zwart in een screenshot of schermopname.</li>
+        <li><b>Logo's van websites ophalen.</b> Zet dit uit als Pasr geen logo's van internet mag halen.</li>
+      </ul>
+      <h2>Back-up</h2>
+      <p>Maak een extra kopie met logo's, foto's en bonnetjes, <b>versleuteld met je eigen wachtwoord</b>, via <span class="ui">Instellingen › Back-up maken</span>. Terugzetten doe je met <span class="ui">Back-up terugzetten</span>. Bewaar het wachtwoord goed: zonder kan niemand de back-up openen.</p>
+    </div>
+  </div>
+  <h2>Waar staan je kaarten?</h2>
+  <ul>
+    <li>Op je eigen toestel, en in je eigen iCloud als je dat aan hebt.</li>
+    <li>Met een gratis Pasr-account ook versleuteld (AES-256) bij Pasr, zodat je ze op een nieuw toestel terugkrijgt.</li>
+    <li>Pasr is niet verbonden aan de winkels. Merknamen en logo's zijn van hun eigenaren en dienen alleen om je eigen kaarten te herkennen.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ 9 -->
+<section class="chapter" id="h9" data-num="9" data-title="Hulp en veelgestelde vragen">
+  <div class="opener"><img class="stamp" src="img/pasr-stamp.svg" alt=""><div class="num">Hoofdstuk 9</div><h1>Hulp en veelgestelde vragen</h1>
+    <p>Kom je er niet uit? Mail naar support@pasr.nl of kijk op pasr.nl.</p></div>
+  <div class="faq">
+    <h3>De kassa kan mijn barcode niet lezen.</h3>
+    <p>Houd je telefoon recht en dichtbij en zet de helderheid niet lager. Lukt het nog niet, laat dan het getal onder de barcode intypen. Klopt het getal niet, bewerk dan de kaart (potlood).</p>
+    <h3>Ik heb een nieuwe telefoon. Hoe krijg ik mijn kaarten terug?</h3>
+    <p>Log in met je Pasr-account, of gebruik je iCloud. Heb je een back-up, kies dan <span class="ui">Back-up terugzetten</span> en vul je wachtwoord in.</p>
+    <h3>Mijn winkel staat er niet bij.</h3>
+    <p>Maak een eigen kaart, of vraag de winkel aan in de app. Hij komt erbij zonder update en je krijgt een melding.</p>
+    <h3>Ik kan geen stempel zelf zetten.</h3>
+    <p>Dat klopt: stempels zet alleen de zaak, zodat niemand ze zelf kan toevoegen. Vraag de medewerker om je kaart te scannen.</p>
+    <h3>Mijn tijdelijk gedeelde kaart is weg.</h3>
+    <p>De einddatum is voorbij. De eigenaar kan hem verlengen.</p>
+    <h3>Ik zie Betalingen niet.</h3>
+    <p>Die staan sinds versie 1.0.7 onder <span class="ui">Instellingen › Laatst gebruikt</span>. Werk Pasr bij in de App Store.</p>
+    <h3>Kost Pasr iets?</h3>
+    <p>Nee. Pasr is gratis, zonder reclame en zonder abonnement.</p>
+    <h3>Mijn account verwijderen?</h3>
+    <p>Dat doe je in de app onder <span class="ui">Instellingen › Account › Account verwijderen</span>. Mail naar support@pasr.nl als je er niet uitkomt.</p>
+  </div>
+  <p style="text-align:center;margin-top:6mm"><b>Veel plezier met Pasr.</b><br><span style="color:var(--ink-2)">Handleiding Pasr · versie 1.0.7 · december 2026</span></p>
+</section>
+
+</body>
+</html>
