@@ -35,6 +35,29 @@ def is_rounded(im):
     return sum(1 for v in px if v > 200) / len(px) > 0.80
 
 
+def clipped(im):
+    """Zou de afgeronde knip van de app (straal 0,22 x hoogte) er inhoud van afsnijden? (kaartafbeeldingen niet: die horen afgerond)"""
+    w, h = im.size
+    if w < 24 or h < 24:
+        return False
+    a = im.getchannel("A")
+    px = list(a.getdata())
+    if sum(1 for v in px if v > 200) / len(px) > 0.85 and w / h >= 1.45:
+        return False
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], int(h * 0.22), fill=255)
+    cut = sum(1 for v, m in zip(px, mask.getdata()) if v > 60 and m == 0)
+    return cut >= 4
+
+
+def pad(im, f=0.08):
+    w, h = im.size
+    m = max(2, int(h * f))
+    out = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    out.alpha_composite(im, (m, m))
+    return out
+
+
 def square(im):
     """Vul de doorzichtige hoeken met de kleur van de dichtstbijzijnde rand."""
     w, h = im.size
@@ -113,8 +136,11 @@ def main():
             im = Image.open(io.BytesIO(base64.b64decode(s["logo"]))).convert("RGBA")
         except Exception:
             continue
-        if is_rounded(im):
-            new, how = fix(im, s["card_hex"])
+        if is_rounded(im) or clipped(im):
+            if is_rounded(im):
+                new, how = fix(im, s["card_hex"])
+            else:
+                new, how = pad(im), "rand tegen afknippen"
             todo.append((s, im, new, how))
     print(f"{len(stores)} logo's bekeken, {len(todo)} afgerond", flush=True)
     if limit:
