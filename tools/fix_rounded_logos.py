@@ -105,8 +105,16 @@ def sheet(rows):
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
-    cat = IS.rpc("pasr_store_catalog", {"p_since": None})
-    stores = [s for s in cat["stores"] if not s.get("removed") and s.get("logo")]
+    idx = IS.rpc("pasr_store_index", {})
+    meta = {x["id"]: x for x in idx["stores"] if not x.get("removed") and x.get("has_logo")}
+    ids = list(meta)
+    seed = {r["id"]: r for r in json.loads((Path(__file__).resolve().parent.parent / "supabase/catalog/stores.json").read_text())}
+    stores = []
+    for n in range(0, len(ids), 20):
+        got = IS.rpc("pasr_store_logos", {"p_ids": ids[n:n + 20]})
+        for sid, lg in got.items():
+            if lg:
+                stores.append({**meta[sid], "logo": lg})
     todo, previews = [], []
     for s in stores:
         try:
@@ -115,6 +123,19 @@ def main():
             continue
         if is_rounded(im):
             new, how = fix(im, s["card_hex"])
+            if s["id"] in seed:
+                s["format"] = seed[s["id"]]["format"]
+            else:   # niet in de zaadlijst: formaat uit de catalogus van de laatste wijzigingen
+                try:
+                    since = (s.get("updated_at") or "")
+                    rec = IS.rpc("pasr_store_catalog", {"p_since": since})
+                    f = next((x for x in rec["stores"] if x["id"] == s["id"]), None)
+                    s["format"] = f["format"] if f else None
+                except Exception:
+                    s["format"] = None
+            if not s.get("format"):
+                print(f"OVERGESLAGEN {s['name']}: formaat onbekend", flush=True)
+                continue
             todo.append((s, im, new, how))
     print(f"{len(stores)} logo's bekeken, {len(todo)} afgerond", flush=True)
     if limit:
