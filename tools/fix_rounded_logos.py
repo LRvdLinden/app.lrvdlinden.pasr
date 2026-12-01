@@ -34,7 +34,8 @@ def is_rounded(im):
     if max(corners) < 40 and min(mids) > 230:
         return fr > 0.80          # afgerond plaatje
     # een plaatje dat zijn vierkant helemaal vult: de app knipt dit zelf af met afgeronde hoeken (StoreLogoMark)
-    return min(corners) > 150 and fr > 0.85
+    # (een kaartafbeelding, ruim breder dan hoog, is het kaartontwerp zelf en hoort afgerond te zijn)
+    return min(corners) > 150 and fr > 0.85 and 0.69 < w / h < 1.45
 
 
 def square(im):
