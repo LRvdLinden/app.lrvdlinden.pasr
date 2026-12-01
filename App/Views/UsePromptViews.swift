@@ -120,6 +120,9 @@ struct UseSettingsSection: View {
             NavigationLink { ReceiptsView(embedded: true) } label: {
                 SettingsLabel("Bonnetjes", symbol: "doc.text.fill", color: .orange)
             }
+            NavigationLink { PaymentsView() } label: {
+                SettingsLabel("Betalingen", symbol: "eurosign.circle.fill", color: .green)
+            }
         } header: {
             Text("Laatst gebruikt")
         } footer: {

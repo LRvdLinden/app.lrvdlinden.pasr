@@ -281,6 +281,7 @@ declare
  ub text := '22222222-2222-4222-8222-222222222222';
  klant text := '33333333-3333-4333-8333-333333333333';
  d0 date := (now() at time zone 'Europe/Amsterdam')::date;
+ d1 date := d0 + (case when extract(isodow from (now() at time zone 'Europe/Amsterdam')::date) = 2 then 1 else 0 end);
  kc uuid; kp uuid; kd uuid; j jsonb; x json; num text; num2 text; mem uuid; n int;
 begin
  -- EAN-13-controlecijfer (bekend voorbeeld 4006381333931)
@@ -377,18 +378,19 @@ begin
  if n <> 1 then raise exception 'members count %', n; end if;
 
  -- ---- push als een kortingsperiode begint (alleen leden met meldingen aan) ----
+ -- d1: niet op een dinsdag, anders telt de happy hour (dinsdag 17:00-19:00) van kaart kc mee
  kd := (public.pasr_business_member_card_save(a, jsonb_build_object('name','Dagkaart','status','published',
    'goals',jsonb_build_object('periods',jsonb_build_array(jsonb_build_object('label','Avondkorting','percent',25,
-     'starts_on',d0,'ends_on',d0 + 7,'from_time','17:00','to_time','20:00')))))->>'id')::uuid;
+     'starts_on',d0,'ends_on',(d0 + 7),'from_time','17:00','to_time','20:00')))))->>'id')::uuid;
  perform set_config('app.user_id',klant,true);
  perform public.pasr_member_card_join(kd, false);
  delete from public.pasr_tk_outbox;
- j := public.pasr_tk_cron((d0 + time '16:50') at time zone 'Europe/Amsterdam');
+ j := public.pasr_tk_cron((d1 + time '16:50') at time zone 'Europe/Amsterdam');
  if (j->>'discounts')::int <> 0 then raise exception 'discount push too early %', j; end if;
- j := public.pasr_tk_cron((d0 + time '17:05') at time zone 'Europe/Amsterdam');
+ j := public.pasr_tk_cron((d1 + time '17:05') at time zone 'Europe/Amsterdam');
  if (j->>'discounts')::int <> 1 or not exists (select 1 from public.pasr_tk_outbox where kind = 'member_discount_started'
     and card_id = kd and user_id = klant::uuid and mailed_at is not null) then raise exception 'discount push %', j; end if;
- if (public.pasr_tk_cron((d0 + time '17:15') at time zone 'Europe/Amsterdam')->>'discounts')::int <> 0 then raise exception 'discount push twice'; end if;
+ if (public.pasr_tk_cron((d1 + time '17:15') at time zone 'Europe/Amsterdam')->>'discounts')::int <> 0 then raise exception 'discount push twice'; end if;
  j := public.pasr_tk_push_due(50);
  if not exists (select 1 from jsonb_array_elements(j) i where i->>'kind' = 'member_discount_started' and i->>'card_id' = kd::text
     and (i->>'percent')::numeric = 25 and jsonb_array_length(i->'devices') = 2) then raise exception 'discount push_due %', j; end if;
