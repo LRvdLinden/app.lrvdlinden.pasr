@@ -8,9 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       csv:
-        description: "CSV in de repo"
-        default: "supabase/catalog/import/2026-12-klantenkaarten.csv"
+        description: "CSV's in de repo (met een spatie ertussen)"
+        default: "supabase/catalog/import/2026-12-klantenkaarten.csv supabase/catalog/import/2026-12-klantenkaarten-2.csv"
         required: true
+      refresh:
+        description: "Winkels uit deze CSV's die nog de neutrale kaartkleur hebben opnieuw van een merkkleur voorzien"
+        type: boolean
+        default: true
       dry_run:
         description: "Proefrun: alleen tonen wat er zou gebeuren, niets opslaan"
         type: boolean
@@ -41,5 +45,6 @@ jobs:
           set -euo pipefail
           args=""
           [ "${{ inputs.dry_run }}" = "true" ] && args="$args --dry-run"
+          [ "${{ inputs.refresh }}" = "true" ] && args="$args --refresh"
           [ -n "${{ inputs.limit }}" ] && args="$args --limit ${{ inputs.limit }}"
-          python3 tools/import_stores.py "${{ inputs.csv }}" $args
+          python3 tools/import_stores.py ${{ inputs.csv }} $args
