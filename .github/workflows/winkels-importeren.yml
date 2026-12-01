@@ -1,0 +1,45 @@
+name: Winkels importeren
+
+# Zet de winkels uit een CSV (supabase/catalog/import/*.csv; kolommen: Winkel;Webadres) in de catalogus via het beheer,
+# zoals Pasr beheer › Winkels: logo en kaartkleur van de site, categorie, programmalink en, waar mogelijk, een afbeelding
+# van de kaart. Ze staan daarna meteen in de app en binnen het uur op pasr.nl/kaarten/. Winkels die er al zijn worden
+# overgeslagen. Logt in met de beheer-secrets; die komen nooit in de log.
+on:
+  workflow_dispatch:
+    inputs:
+      csv:
+        description: "CSV in de repo"
+        default: "supabase/catalog/import/2026-12-klantenkaarten.csv"
+        required: true
+      dry_run:
+        description: "Proefrun: alleen tonen wat er zou gebeuren, niets opslaan"
+        type: boolean
+        default: true
+      limit:
+        description: "Alleen de eerste N regels (leeg = alles)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      A_USER: ${{ secrets.PASR_ADMIN_USER }}
+      A_PASS: ${{ secrets.PASR_ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow cairosvg
+      - name: Importeren
+        run: |
+          set -euo pipefail
+          args=""
+          [ "${{ inputs.dry_run }}" = "true" ] && args="$args --dry-run"
+          [ -n "${{ inputs.limit }}" ] && args="$args --limit ${{ inputs.limit }}"
+          python3 tools/import_stores.py "${{ inputs.csv }}" $args
