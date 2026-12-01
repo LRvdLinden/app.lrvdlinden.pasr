@@ -276,8 +276,10 @@ private struct FieldStyle: ViewModifier {
 
 /// The account part of Settings.
 struct AccountSettingsSection: View {
+    /// De inlog/registreer-sheet hangt aan het hele instellingenscherm (niet aan deze rij): een sheet op een rij in een Form
+    /// in een sheet liet het instellingenscherm zelf dichtklappen (gemeld op 1 dec).
+    @Binding var showAccount: Bool
     @Environment(\.modelContext) private var context
-    @State private var showAccount = false
     @State private var confirmDelete = false
     @State private var deletePrompt = false
     @State private var working = false
@@ -325,9 +327,6 @@ struct AccountSettingsSection: View {
             Text("Account")
         } footer: {
             Text(error ?? footer)
-        }
-        .sheet(isPresented: $showAccount) {
-            AccountSheet(mode: .signUp) { Task { await CardSync.sync(in: context) } }
         }
         .confirmationDialog("Account verwijderen?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Verwijder mijn account", role: .destructive) {

@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var askBackupPassword = false
     @State private var pendingImport: Data?
     @State private var importPassword = ""
+    @State private var showAccount = false
 
     var body: some View {
         NavigationStack {
@@ -39,7 +40,7 @@ struct SettingsView: View {
                     .padding(.vertical, 4)
                 }
 
-                AccountSettingsSection()
+                AccountSettingsSection(showAccount: $showAccount)
 
                 if AccountConfig.isConfigured {
                     Section {
@@ -198,6 +199,9 @@ struct SettingsView: View {
                 } else {
                     restore(data, password: nil)
                 }
+            }
+            .sheet(isPresented: $showAccount) {
+                AccountSheet(mode: .signUp) { Task { await CardSync.sync(in: context) } }
             }
             .sheet(isPresented: $askBackupPassword) {
                 BackupPasswordSheet { password in
