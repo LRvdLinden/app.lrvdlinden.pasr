@@ -1,4 +1,6 @@
 {
   "unpublish": [{"id": "bakker-prins", "name": "Bakker Prins"}],
-  "set": {}
+  "set": {
+    "bakkerij-de-lekkerbek": {"card_hex": "#000000", "logo_file": "supabase/catalog/import/bakkerij-de-lekkerbek.png"}
+  }
 }
