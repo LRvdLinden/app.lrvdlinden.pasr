@@ -150,7 +150,8 @@ def main():
                     rec = IS.rpc("pasr_store_catalog", {"p_since": since})
                     f = next((x for x in rec["stores"] if x["id"] == s["id"]), None)
                     s["format"] = f["format"] if f else None
-                except Exception:
+                except Exception as e:
+                    print(f"formaat ophalen {s['name']} ({s.get('updated_at')}): {e}", flush=True)
                     s["format"] = None
             if not s.get("format"):
                 print(f"OVERGESLAGEN {s['name']}: formaat onbekend", flush=True)
