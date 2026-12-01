@@ -29,10 +29,12 @@ def is_rounded(im):
     a = im.getchannel("A")
     corners = [a.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
     mids = [a.getpixel(p) for p in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
-    if not (max(corners) < 40 and min(mids) > 230):
-        return False
     px = list(a.getdata())
-    return sum(1 for v in px if v > 200) / len(px) > 0.80
+    fr = sum(1 for v in px if v > 200) / len(px)
+    if max(corners) < 40 and min(mids) > 230:
+        return fr > 0.80          # afgerond plaatje
+    # een plaatje dat zijn vierkant helemaal vult: de app knipt dit zelf af met afgeronde hoeken (StoreLogoMark)
+    return min(corners) > 150 and fr > 0.85
 
 
 def square(im):
@@ -66,6 +68,7 @@ def fix(im, card_hex):
     """(nieuw plaatje, wat er gebeurd is)"""
     sq = square(im)
     bg = FL.border_colour(sq)
+    how_ok = "recht"
     if bg:
         d = max(abs(bg[i] - hexrgb(card_hex)[i]) for i in range(3))
         if d < 70:
@@ -74,7 +77,13 @@ def fix(im, card_hex):
             if bbox:
                 out = out.crop(bbox)
                 return out, "achtergrond weg"
-    return sq, "recht"
+    # De app knipt dekkende plaatjes af met afgeronde hoeken. Met een doorzichtige rand erom blijven de hoeken van het
+    # plaatje zelf recht (en blijft het gewoon vierkant op de kaart).
+    w, h = sq.size
+    m = max(2, int(min(w, h) * 0.12))
+    out = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    out.alpha_composite(sq, (m, m))
+    return out, "recht met rand"
 
 
 def encode(im):
@@ -128,7 +137,7 @@ def main():
             m = [a.getpixel(q) for q in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
             px = list(a.getdata())
             fr = sum(1 for v in px if v > 200) / len(px)
-            if min(c) < 128 and fr > 0.5:
+            if fr > 0.85:
                 print(f"stat {s['name']} {w}x{h} hoeken={c} randen={m} dekking={fr:.2f}", flush=True)
         if is_rounded(im):
             new, how = fix(im, s["card_hex"])
