@@ -121,6 +121,15 @@ def main():
             im = Image.open(io.BytesIO(base64.b64decode(s["logo"]))).convert("RGBA")
         except Exception:
             continue
+        if "--stats" in sys.argv:
+            w, h = im.size
+            a = im.getchannel("A")
+            c = [a.getpixel(q) for q in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+            m = [a.getpixel(q) for q in ((w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2))]
+            px = list(a.getdata())
+            fr = sum(1 for v in px if v > 200) / len(px)
+            if min(c) < 128 and fr > 0.5:
+                print(f"stat {s['name']} {w}x{h} hoeken={c} randen={m} dekking={fr:.2f}", flush=True)
         if is_rounded(im):
             new, how = fix(im, s["card_hex"])
             if s["id"] in seed:

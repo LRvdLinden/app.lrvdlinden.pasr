@@ -30,7 +30,7 @@ jobs:
       - run: pip install -q requests pillow cairosvg
       - run: |
           args=""
-          [ "${{ inputs.dry_run }}" = "true" ] && args="--dry-run"
+          [ "${{ inputs.dry_run }}" = "true" ] && args="--dry-run --stats"
           python3 tools/fix_rounded_logos.py $args
       - uses: actions/upload-artifact@v4
         if: always()
