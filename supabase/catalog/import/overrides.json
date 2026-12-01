@@ -1,8 +1,9 @@
 {
-  "unpublish": [],
-  "unpublish_csv": [
-    "supabase/catalog/import/2026-12-klantenkaarten.csv",
-    "supabase/catalog/import/2026-12-klantenkaarten-2.csv"
-  ],
-  "set": {}
+ "unpublish": [],
+ "unpublish_csv": [],
+ "set": {
+  "nikkie": {
+   "card_hex": "#000000"
+  }
+ }
 }
