@@ -84,6 +84,12 @@ def finish(path, style):
                                                     fill=rgb(style["plate"]) + (255,))
             plate.alpha_composite(im, (px, py))
             im = plate
+    # De app knipt logo's af met afgeronde hoeken (StoreLogoMark); een doorzichtige rand erom zorgt dat daar nooit iets van
+    # het logo afvalt en dat geen logo of plaatje er afgerond uitziet.
+    m = max(2, int(im.size[1] * 0.08))
+    framed = Image.new("RGBA", (im.size[0] + 2 * m, im.size[1] + 2 * m), (0, 0, 0, 0))
+    framed.alpha_composite(im, (m, m))
+    im = framed
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)
     return base64.b64encode(buf.getvalue()).decode()
