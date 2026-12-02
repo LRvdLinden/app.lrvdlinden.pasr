@@ -1,8 +1,19 @@
 {
-  "unpublish": [],
-  "unpublish_csv": [
-    "supabase/catalog/import/2026-12-klantenkaarten.csv",
-    "supabase/catalog/import/2026-12-klantenkaarten-2.csv"
-  ],
-  "set": {}
+ "unpublish": [],
+ "unpublish_csv": [],
+ "set": {
+  "Nikkie": {
+   "card_hex": "#000000",
+   "format": "qr",
+   "cover_card": true,
+   "guide": {
+    "program_url": "https://www.nikkie.com/nl/informatie/membership/",
+    "earn": "Doe je aankopen in de webshop of in een Nikkie brand store. Bereik je met je aankopen een bepaald streefbedrag, dan ontvang je een exclusieve tegoedbon.",
+    "perks": "Gratis N-Member: 10% welkomstkorting, exclusieve member-aanbiedingen, early access tot sales en altijd korting op vervolgaankopen. In je member-omgeving staan je klantenpas, vouchers en je voortgang naar nieuwe tegoedbonnen.",
+    "birthday": "Een verjaardagscadeau.",
+    "how": "Word gratis N-Member via de webshop of meld je aan in een Nikkie brand store. Je klantenpas toon je als QR-code.",
+    "checked": "2026-12-02"
+   }
+  }
+ }
 }
