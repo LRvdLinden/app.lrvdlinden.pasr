@@ -378,6 +378,29 @@ def logo_from_file(path, plate=None, recolour_on=None):
     return logo
 
 
+def card_cover(logo_b64, card_hex):
+    """Een eigen kaartontwerp (kaartverhouding): zwarte/donkere kaart met zachte vlakken en het logo linksboven."""
+    W, H = 640, 404
+    base = rgb(card_hex)
+    im = Image.new("RGB", (W, H), tuple(max(0, c - 0) for c in base))
+    d = ImageDraw.Draw(im, "RGBA")
+    for i in range(H):   # zachte verloop van boven naar onder
+        d.line([(0, i), (W, i)], fill=(255, 255, 255, int(10 * (1 - i / H))))
+    d.polygon([(W * 0.35, 0), (W, 0), (W, H * 0.62)], fill=(255, 255, 255, 12))
+    d.polygon([(0, H), (W * 0.45, H), (W, H * 0.45), (W, H * 0.75), (W * 0.6, H)], fill=(255, 255, 255, 9))
+    d.polygon([(0, H * 0.4), (W * 0.3, H), (0, H)], fill=(255, 255, 255, 7))
+    lg = Image.open(io.BytesIO(base64.b64decode(logo_b64))).convert("RGBA")
+    lg.thumbnail((230, 70), Image.LANCZOS)
+    im.paste(lg, (36, 34), lg)
+    for q in (88, 78, 68):
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=q, optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        if len(b64) <= 190_000:
+            return b64
+    return None
+
+
 def overrides(token):
     """Losse aanpassingen uit supabase/catalog/import/overrides.json:
     {"unpublish": [{"id": "bakker-prins", "name": "Bakker Prins"}], "set": {"zwerfkei": {"card_hex": "#446C24", "logo_file": "supabase/catalog/import/zwerfkei.png"}}}
@@ -407,12 +430,17 @@ def overrides(token):
             print(f"overgeslagen: {sid} niet gevonden")
             continue
         store = {k: ex[k] for k in ("id", "name", "domain", "category", "kind", "aliases")}
-        store["format"] = "qr" if "piggy" in ((ex.get("guide") or {}).get("program_url") or "").lower() else "code128"
+        if ch.get("format"):   # zonder "format" bewaart het beheer het bestaande kaartformaat
+            store["format"] = ch["format"]
+        if ch.get("guide"):
+            store["guide"] = ch["guide"]
         store["card_hex"] = ch.get("card_hex", ex["card_hex"])
         if ch.get("logo_file"):
             store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"), store["card_hex"] if ch.get("recolour") else None)
         elif ex.get("has_logo"):
             store["logo"] = rpc("pasr_store_logos", {"p_ids": [sid]}).get(sid)
+        if ch.get("cover_card") and store.get("logo"):
+            store["cover"] = card_cover(store["logo"], store["card_hex"])
         if "--dry-run" in sys.argv:   # voorbeeld van de kaart (kleur + logo) om te bekijken
             Path("previews").mkdir(exist_ok=True)
             tile = Image.new("RGBA", (360, 360), rgb(store["card_hex"]) + (255,))
