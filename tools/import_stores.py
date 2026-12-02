@@ -425,7 +425,7 @@ def overrides(token):
         print(f"unpublish {ex['name']}: HTTP {st} {r.get('error') or 'ok'}", flush=True)
         time.sleep(PAUSE)
     for sid, ch in cfg.get("set", {}).items():
-        ex = idx.get(sid)
+        ex = idx.get(sid) or next((x for x in idx.values() if norm(x["name"]) == norm(sid)), None)   # ook op naam
         if not ex:
             print(f"overgeslagen: {sid} niet gevonden")
             continue
