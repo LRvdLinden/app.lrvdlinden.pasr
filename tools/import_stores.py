@@ -112,6 +112,12 @@ def finish_logo(img, plate, opaque, box=(256, 256)):
         ImageDraw.Draw(pl).rounded_rectangle([0, 0, pl.size[0] - 1, pl.size[1] - 1], int((h + 2 * py) * 0.24), fill=rgb(plate) + (255,))
         pl.alpha_composite(im, (px, py))
         im = pl
+    # De app knipt logo's af met afgeronde hoeken (StoreLogoMark); een doorzichtige rand erom zorgt dat daar nooit iets van
+    # het logo afvalt en dat geen logo of plaatje er afgerond uitziet.
+    m = max(2, int(im.size[1] * 0.08))
+    framed = Image.new("RGBA", (im.size[0] + 2 * m, im.size[1] + 2 * m), (0, 0, 0, 0))
+    framed.alpha_composite(im, (m, m))
+    im = framed
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)
     return base64.b64encode(buf.getvalue()).decode() if buf.tell() <= 280_000 else None
