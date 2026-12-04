@@ -20,8 +20,8 @@ android {
         applicationId = "app.lrvdlinden.pasr"
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("VERSION_CODE") ?: "144").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "1.0.8"
+        versionCode = (System.getenv("VERSION_CODE") ?: "145").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "1.0.9"
         // Alleen telefoon-processors (ARM): de tekstherkenning en barcodescanner hebben per processor eigen native code;
         // x86 (emulators, enkele Chromebooks) zou de APK ruim twee keer zo groot maken
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
