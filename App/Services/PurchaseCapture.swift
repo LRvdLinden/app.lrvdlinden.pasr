@@ -29,7 +29,7 @@ enum PurchaseCapture {
         let cards = (try? context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.deletedAt == nil }))) ?? []
         guard !name.isEmpty, let card = PurchaseMatcher.best(merchant: name, among: cards) else {
             let text = String(localized: "Geen kaart gevonden voor \(name.isEmpty ? String(localized: "deze aankoop") : name)")
-            notify(title: text, body: String(localized: "Er is niets bewaard. Voeg de kaart toe in Pasr als je er een hebt."), id: "pay-none")
+            // Geen melding: een betaling bij een winkel zonder kaart hoeft niets te zeggen.
             return Outcome(message: text, cardID: nil)
         }
         let useID = card.recordUse(place: nil, source: "pay", date: date)
@@ -318,7 +318,7 @@ struct PurchaseAutomationView: View {
             } header: {
                 Text("Meldingen")
             } footer: {
-                Text("Met meldingen laat Pasr weten als er geen kaart bij een winkel past. Bij een cadeaukaart vraagt Pasr of je die ook echt hebt gebruikt. Alleen met ‘Ja, tegoed afboeken’ wordt het tegoed aangepast.")
+                Text("Past er geen kaart bij een winkel, dan blijft Pasr stil. Bij een cadeaukaart vraagt Pasr of je die ook echt hebt gebruikt. Alleen met ‘Ja, tegoed afboeken’ wordt het tegoed aangepast.")
             }
             Section {
             } footer: {
