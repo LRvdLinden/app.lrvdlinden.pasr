@@ -36,6 +36,7 @@ PLATFORM_HOSTS = {"culio.app"}          # platformen: het logo is dat van het pl
 CARD_WORDS = re.compile(r"kaart|klantenpas|pas\b|pas[-_.]|card|spaar|loyalty|stempel|club|member|vip|bonus|voordeel", re.I)
 
 CATEGORIES = [   # (categorie, trefwoorden in de naam of het webadres), op volgorde
+    ("Legitimatie en zorg", r"veteranenpas|veteraneninstituut|autipas|autisme\.nl|zorgpas|zorgverzekering"),
     ("Dieren", r"dier|animal|knaagdier|fauna|sascha|kippen|aquarium|equidr|diervoeder|diertotaal|avonturia"),
     ("Doe-het-zelf en tuin", r"bloem|bbq|tuincentrum|tuinwereld|tuin\b|bouwmarkt|bouwhof|houthandel|groencentrum|global ?garden|budgetplant|plant\b|tools|bouw|karwei|welkoop"),
     ("Sport en vrije tijd", r"sport|runx|hengel|watersport|spac|nike|decathlon"),
@@ -440,6 +441,8 @@ def overrides(token):
             store["format"] = ch["format"]
         if ch.get("guide"):
             store["guide"] = ch["guide"]
+        if ch.get("category"):
+            store["category"] = ch["category"]
         store["card_hex"] = ch.get("card_hex", ex["card_hex"])
         if ch.get("logo_file"):
             store["logo"] = logo_from_file(ROOT / ch["logo_file"], ch.get("plate"), store["card_hex"] if ch.get("recolour") else None)

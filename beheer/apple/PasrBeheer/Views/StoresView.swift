@@ -418,7 +418,7 @@ struct StoreEditorView: View {
 
     static let categories = ["Supermarkt", "Drogist en beauty", "Warenhuis en wonen", "Mode en schoenen", "Elektronica",
                              "Doe-het-zelf en tuin", "Sport en vrije tijd", "Tanken en reizen", "Eten en drinken",
-                             "Boeken en cadeaus", "Dieren", "Cadeaukaarten", "Evenementen", "Overig"]
+                             "Boeken en cadeaus", "Dieren", "Cadeaukaarten", "Evenementen", "Legitimatie en zorg", "Overig"]
     static let formats: [(String, String)] = [("ean13", "EAN-13"), ("ean8", "EAN-8"), ("upcA", "UPC-A"), ("code128", "Code 128"),
                                                ("code39", "Code 39"), ("itf", "ITF"), ("qr", "QR"), ("pdf417", "PDF417"), ("aztec", "Aztec")]
 
