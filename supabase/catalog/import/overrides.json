@@ -24,6 +24,36 @@
         "how": "Installeer de Takko Friends-app (alleen in Duitsland, Oostenrijk en Nederland), maak een account aan en toon je digitale klantenkaart bij het afrekenen.",
         "checked": "2026-12-04"
       }
+    },
+    "Veteranenpas": {
+      "category": "Legitimatie en zorg",
+      "card_hex": "#1F3A5F",
+      "format": "qr",
+      "cover_card": true,
+      "guide": {
+        "program_url": "https://www.nlveteraneninstituut.nl/zorg-herstel-ondersteuning/veteranenloket/veteranenpas/",
+        "earn": "De Veteranenpas is gratis en een teken van erkenning. Hij wordt uitgegeven door het Nederlands Veteraneninstituut.",
+        "perks": "Toegang tot zorg en dienstverlening via het Veteranenloket, twee gratis treinkaarten per jaar voor veteranenevenementen, sporten op een Defensielocatie en voordelen bij ruim 550 aangesloten bedrijven.",
+        "birthday": "",
+        "how": "Veteranen in werkelijke dienst vragen de pas aan via Selfservice. Postactieve veteranen vragen hem aan bij het Veteranenloket. Bewaar in Pasr foto's van je eigen pas (voorkant, achterkant en pasfoto). Pasr is geen officieel legitimatiebewijs.",
+        "terms_url": "https://www.nlveteraneninstituut.nl/zorg-herstel-ondersteuning/veteranenloket/veteranenpas/",
+        "checked": "2026-12-05"
+      }
+    },
+    "Autipas": {
+      "category": "Legitimatie en zorg",
+      "card_hex": "#2F7F86",
+      "format": "qr",
+      "cover_card": true,
+      "guide": {
+        "program_url": "https://www.autisme.nl/",
+        "earn": "De Autipas laat anderen snel zien dat je autisme hebt, vooral in crisissituaties of bij contact met hulpdiensten. Hij is ontwikkeld door de Nederlandse Vereniging voor Autisme, het AutismeFonds en het Landelijk Netwerk Autisme.",
+        "perks": "Meer begrip en houvast voor jou en voor de ander. Bij de pas hoort een hulpkaartje met uitleg voor hulpverleners. Leden van de vereniging krijgen korting op de Autipas.",
+        "birthday": "",
+        "how": "Bestel de Autipas bij de Nederlandse Vereniging voor Autisme (autisme.nl). Bewaar in Pasr een foto van je eigen pas. Pasr is geen officieel legitimatiebewijs.",
+        "terms_url": "https://www.autisme.nl/",
+        "checked": "2026-12-05"
+      }
     }
   }
 }
