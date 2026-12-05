@@ -1,19 +1,29 @@
 {
- "unpublish": [],
- "unpublish_csv": [],
- "set": {
-  "Nikkie": {
-   "card_hex": "#000000",
-   "format": "qr",
-   "cover_card": true,
-   "guide": {
-    "program_url": "https://www.nikkie.com/nl/informatie/membership/",
-    "earn": "Doe je aankopen in de webshop of in een Nikkie brand store. Bereik je met je aankopen een bepaald streefbedrag, dan ontvang je een exclusieve tegoedbon.",
-    "perks": "Gratis N-Member: 10% welkomstkorting, exclusieve member-aanbiedingen, early access tot sales en altijd korting op vervolgaankopen. In je member-omgeving staan je klantenpas, vouchers en je voortgang naar nieuwe tegoedbonnen.",
-    "birthday": "Een verjaardagscadeau.",
-    "how": "Word gratis N-Member via de webshop of meld je aan in een Nikkie brand store. Je klantenpas toon je als QR-code.",
-    "checked": "2026-12-02"
-   }
+  "unpublish": [],
+  "unpublish_csv": [],
+  "set": {
+    "Nikkie": {
+      "card_hex": "#000000",
+      "format": "qr",
+      "cover_card": true,
+      "guide": {
+        "program_url": "https://www.nikkie.com/nl/informatie/membership/",
+        "earn": "Doe je aankopen in de webshop of in een Nikkie brand store. Bereik je met je aankopen een bepaald streefbedrag, dan ontvang je een exclusieve tegoedbon.",
+        "perks": "Gratis N-Member: 10% welkomstkorting, exclusieve member-aanbiedingen, early access tot sales en altijd korting op vervolgaankopen. In je member-omgeving staan je klantenpas, vouchers en je voortgang naar nieuwe tegoedbonnen.",
+        "birthday": "Een verjaardagscadeau.",
+        "how": "Word gratis N-Member via de webshop of meld je aan in een Nikkie brand store. Je klantenpas toon je als QR-code.",
+        "checked": "2026-12-02"
+      }
+    },
+    "Takko": {
+      "guide": {
+        "program_url": "https://www.takko.com/nl-nl/search-banner/takkofriends.html",
+        "earn": "Download de gratis Takko Friends-app, meld je aan en verzamel shoppingpunten: elke € 1 aankoopwaarde levert 100 punten op. Je wisselt punten in voor kortingscoupons.",
+        "perks": "Welkomstvoucher na aanmelding (geldig vanaf een aankoop van € 20), kortingscoupons voor je punten, exclusieve aanbiedingen, digitaal bonnetje en nieuws in de app.",
+        "birthday": "Elk jaar een klein verjaardagscadeautje.",
+        "how": "Installeer de Takko Friends-app (alleen in Duitsland, Oostenrijk en Nederland), maak een account aan en toon je digitale klantenkaart bij het afrekenen.",
+        "checked": "2026-12-04"
+      }
+    }
   }
- }
 }
