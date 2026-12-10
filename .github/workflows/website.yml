@@ -120,6 +120,17 @@ jobs:
           echo "Website build and public navigation verified." >> "$GITHUB_STEP_SUMMARY"
       - name: Versie achter css en js (geen oude bestanden uit de cache)
         run: python3 tools/version_assets.py
+      - name: "Website als zip (bestanden direct in de zip, om zelf te uploaden)"
+        run: |
+          mkdir -p /tmp/out
+          (cd website && zip -qr /tmp/out/pasr-website.zip . -x '*.DS_Store')
+          unzip -l /tmp/out/pasr-website.zip | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Zip bewaren (Actions > deze run > Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pasr-website
+          path: /tmp/out/pasr-website.zip
+          retention-days: 14
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       - name: Upload via FTPS
@@ -134,8 +145,8 @@ jobs:
           set -euo pipefail
           note(){ echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; echo "$1" >> /tmp/report.txt; }
           if [ -z "${FTP_SERVER:-}" ] || [ -z "${FTP_USERNAME:-}" ] || [ -z "${FTP_PASSWORD:-}" ]; then
-            note "FTP secrets missing (FTP_SERVER, FTP_USER, FTP_PASSWORD) — website not uploaded."
-            exit 1
+            note "FTP-secrets ontbreken (FTP_SERVER, FTP_USER, FTP_PASSWORD): niet geüpload. De website staat als zip bij de Artifacts van deze run."
+            exit 0
           fi
           trim(){ printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
           FTP_SERVER=$(trim "$FTP_SERVER" | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s#:[0-9]+$##')
