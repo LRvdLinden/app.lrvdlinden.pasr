@@ -15,7 +15,8 @@ enum UseCapture {
     /// Zo lang staat de vraag onderin; geen reactie = niet tellen.
     static let promptDuration: TimeInterval = 8
 
-    static var asks: Bool { UserDefaults.standard.object(forKey: askKey) as? Bool ?? true }
+    /// Pasr vraagt niet meer "Gebruikt bij …?" na het sluiten van een kaart: aankopen komen vanzelf of handmatig binnen.
+    static var asks: Bool { false }
     static var onlyAtStore: Bool { UserDefaults.standard.object(forKey: onlyAtStoreKey) as? Bool ?? true }
 
     /// Bij deze soorten heeft de vraag zin (een ticket gebruik je één keer).
@@ -97,23 +98,8 @@ struct UsePromptBar: View {
 
 /// Instellingen › Gebruik bijhouden.
 struct UseSettingsSection: View {
-    @AppStorage(UseCapture.askKey) private var ask = true
-    @AppStorage(UseCapture.onlyAtStoreKey) private var onlyAtStore = true
-    private var nearby = NearbyStores.shared
-
     var body: some View {
         Section {
-            Toggle(isOn: $ask) {
-                SettingsLabel("Vraag na het tonen", symbol: "questionmark.bubble.fill", color: Brand.iris)
-            }
-            if ask {
-                Toggle(isOn: $onlyAtStore) {
-                    SettingsLabel("Alleen bij de winkel", symbol: "location.fill", color: .blue)
-                }
-                .onChange(of: onlyAtStore) { _, on in
-                    if on, !nearby.hasLocation { Task { _ = await nearby.locationForPin() } }
-                }
-            }
             NavigationLink { PurchaseAutomationView() } label: {
                 SettingsLabel("Aankopen vanzelf vastleggen", symbol: "wave.3.right.circle.fill", color: Brand.mint)
             }
@@ -126,17 +112,7 @@ struct UseSettingsSection: View {
         } header: {
             Text("Laatst gebruikt")
         } footer: {
-            Text(footer)
+            Text("Aankopen komen in Laatst gebruikt via Opdrachten, of voeg ze zelf toe bij Betalingen.")
         }
-    }
-
-    private var footer: String {
-        var text = String(localized: "Even kijken telt niet. Was de barcode minstens 5 seconden in beeld, dan vraagt Pasr bij het sluiten of je de kaart gebruikte; alleen Ja komt in Laatst gebruikt.")
-        if ask && onlyAtStore {
-            text += " " + (nearby.hasLocation
-                ? String(localized: "Met Alleen bij de winkel vraagt Pasr het niet als je niet bij een filiaal bent. Dat kijkt Pasr op je iPhone na met de winkels die het al kent; je locatie gaat nergens heen.")
-                : String(localized: "Zonder locatietoegang vraagt Pasr het altijd."))
-        }
-        return text
     }
 }

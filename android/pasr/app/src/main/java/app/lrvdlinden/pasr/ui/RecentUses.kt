@@ -329,7 +329,7 @@ fun RecentUsesScreen(id: String) {
                 }
             }
             Gap(16.dp)
-            Text("Even kijken telt niet: een moment komt erbij als je na het tonen Ja zegt, of via een betaalmelding als je dat aanzet. Tik op een regel om het bedrag aan te passen of een bonnetje toe te voegen; veeg naar links om te verwijderen.",
+            Text("Een moment komt erbij via een betaalmelding als je dat aanzet, of als je het zelf toevoegt. Tik op een regel om het bedrag aan te passen of een bonnetje toe te voegen; veeg naar links om te verwijderen.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             if (card.kind == CardKind.VOUCHER) {
                 Gap(6.dp)

@@ -188,25 +188,8 @@ fun SwipeToDelete(key: String, onDelete: () -> Unit, content: @Composable () -> 
 fun UseSettings() {
     val nav = LocalNav.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    var ask by remember { androidx.compose.runtime.mutableStateOf(UseCapture.asks) }
-    var atStore by remember { androidx.compose.runtime.mutableStateOf(UseCapture.onlyAtStore) }
-    var hasLocation by remember { androidx.compose.runtime.mutableStateOf(UseCapture.hasLocation(context)) }
-    val askLocation = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { hasLocation = UseCapture.hasLocation(context) }
     SectionHeader("Laatst gebruikt")
     Group {
-        Toggle("Vraag na het tonen", ask, "Was de barcode 5 seconden in beeld, dan vraagt Pasr bij het sluiten of je de kaart gebruikte") {
-            ask = it; UseCapture.asks = it
-        }
-        if (ask) Toggle("Alleen bij de winkel", atStore,
-            if (!hasLocation) "Met je locatie (alleen op je telefoon): niet vragen als je niet bij een bewaard filiaal bent. Zonder locatie vraagt Pasr het altijd."
-            else "Niet vragen als je niet bij een bewaard filiaal bent (Ik sta hier). Je plek blijft op je telefoon.") {
-            atStore = it; UseCapture.onlyAtStore = it
-            if (it && !hasLocation) {
-                app.lrvdlinden.pasr.Incoming.leavingOnPurpose = true
-                askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-            }
-        }
         RowItem(androidx.compose.material.icons.Icons.Outlined.Payments, "Aankopen vanzelf vastleggen",
             if (UseCapture.payCapture && app.lrvdlinden.pasr.notify.PaymentListener.isGranted(context)) "Aan: betaalmeldingen van Google Wallet en je bank" else "Uit") {
             nav.push(Screen.PayCapture)

@@ -297,7 +297,7 @@ struct RecentUsesView: View {
                         }
                     }
                     receiptsSection
-                    Text("Even kijken telt niet: een moment komt erbij als je na het tonen Ja zegt, of als een aankoop via Opdrachten binnenkomt. Tik op een regel om het bedrag aan te passen of een bonnetje toe te voegen; veeg naar links om te verwijderen.")
+                    Text("Een moment komt erbij als een aankoop via Opdrachten binnenkomt, of als je het zelf toevoegt. Tik op een regel om het bedrag aan te passen of een bonnetje toe te voegen; veeg naar links om te verwijderen.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)

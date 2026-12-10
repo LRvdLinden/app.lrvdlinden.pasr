@@ -339,9 +339,8 @@ object UseCapture {
     const val MIN_VISIBLE_MS = 5_000L
     const val PROMPT_MS = 8_000L
 
-    var asks: Boolean
-        get() = Prefs.p.getBoolean("uses.ask", true)
-        set(v) = Prefs.p.edit().putBoolean("uses.ask", v).apply()
+    /** Pasr vraagt niet meer "Gebruikt bij …?" na het sluiten van een kaart. */
+    val asks: Boolean get() = false
     var onlyAtStore: Boolean
         get() = Prefs.p.getBoolean("uses.onlyAtStore", true)
         set(v) = Prefs.p.edit().putBoolean("uses.onlyAtStore", v).apply()
